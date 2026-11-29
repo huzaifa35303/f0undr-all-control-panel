@@ -10,6 +10,7 @@ import {
   Plus,
   ShieldBan,
   RefreshCw,
+  Trash2,
 } from 'lucide-react'
 import BlocklistSection from './BlocklistSection.jsx'
 
@@ -34,6 +35,7 @@ export default function OverviewPanel({
   blocklist,
   subscribers = [],
   onRefreshSubscribers,
+  onClearLogs,
   onSelectPanel,
   onOpenAddPanel,
   onRecordEvent,
@@ -195,6 +197,17 @@ export default function OverviewPanel({
                 </option>
               ))}
             </select>
+
+            {onClearLogs && (
+              <button
+                type="button"
+                onClick={onClearLogs}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-status-err/30 bg-status-err/10 px-3 py-1.5 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete all logs
+              </button>
+            )}
           </div>
         </div>
 

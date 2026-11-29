@@ -3,16 +3,13 @@ import { Menu, Plus } from 'lucide-react'
 import Sidebar from './components/Sidebar.jsx'
 import OverviewPanel from './components/OverviewPanel.jsx'
 import SiteAdminPanel from './components/SiteAdminPanel.jsx'
-import ToolsHubPanel from './components/ToolsHubPanel.jsx'
 import AddPanelModal from './components/AddPanelModal.jsx'
 import BlockedLockout3D from './components/BlockedLockout3D.jsx'
 import {
   DEFAULT_PANELS,
-  INITIAL_MAIN_PAGES,
   INITIAL_AI_KEYS,
   INITIAL_ORDERS,
   INITIAL_VISITOR_EVENTS,
-  ECOSYSTEM_TOOLS,
 } from './data/ecosystem.js'
 
 const STORAGE_KEY = 'f0undr_admin_panels_v1'
@@ -31,11 +28,9 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
 
-  const [mainPages, setMainPages] = useState(INITIAL_MAIN_PAGES)
   const [aiKeys, setAiKeys] = useState(INITIAL_AI_KEYS)
   const [orders, setOrders] = useState(INITIAL_ORDERS)
   const [events, setEvents] = useState(INITIAL_VISITOR_EVENTS)
-  const [tools, setTools] = useState(ECOSYSTEM_TOOLS)
   const [blocklist, setBlocklist] = useState([])
   const [subscribers, setSubscribers] = useState([])
   const [lockoutPreview, setLockoutPreview] = useState(null)
@@ -107,10 +102,12 @@ export default function App() {
     setActiveView('overview')
   }
 
-  function handleTogglePagePublished(route) {
-    setMainPages((prev) =>
-      prev.map((pg) => (pg.route === route ? { ...pg, published: !pg.published } : pg))
-    )
+  function handleClearLogs(siteId = null) {
+    if (siteId) {
+      setEvents((prev) => prev.filter((e) => e.siteId !== siteId))
+    } else {
+      setEvents([])
+    }
   }
 
   function handleCreateAiKey(label) {
@@ -230,8 +227,6 @@ export default function App() {
             <div className="text-sm font-medium text-text-secondary">
               {activeView === 'overview'
                 ? 'Overview & Live Users'
-                : activeView === 'tools'
-                ? 'Platform & Tools Hub'
                 : activePanel
                 ? `${activePanel.name} Admin`
                 : 'Control Panel'}
@@ -283,6 +278,7 @@ export default function App() {
               blocklist={blocklist}
               subscribers={subscribers}
               onRefreshSubscribers={loadRemoteData}
+              onClearLogs={() => handleClearLogs(null)}
               onSelectPanel={setActiveView}
               onOpenAddPanel={() => setIsAddModalOpen(true)}
               onRecordEvent={handleRecordEvent}
@@ -292,25 +288,21 @@ export default function App() {
             />
           )}
 
-          {activeView === 'tools' && (
-            <ToolsHubPanel tools={tools} onToggleTool={handleToggleTool} />
-          )}
-
           {activePanel && (
             <SiteAdminPanel
               panel={activePanel}
               panels={panels}
               blocklist={blocklist}
+              subscribers={subscribers}
               onToggleMaintenance={handleToggleMaintenance}
               onDeletePanel={handleDeletePanel}
-              mainPages={mainPages}
-              onTogglePagePublished={handleTogglePagePublished}
               aiKeys={aiKeys}
               onCreateAiKey={handleCreateAiKey}
               onRevokeAiKey={handleRevokeAiKey}
               orders={orders}
               onUpdateOrderStatus={handleUpdateOrderStatus}
               events={events}
+              onClearLogs={() => handleClearLogs(activePanel.id)}
               onBlockEntity={handleBlockEntity}
               onUnblockEntity={handleUnblockEntity}
               onPreviewLockout={setLockoutPreview}

@@ -6,7 +6,6 @@ import {
   ShoppingBag,
   Layers,
   Plus,
-  Wrench,
   X,
 } from 'lucide-react'
 
@@ -133,25 +132,6 @@ export default function Sidebar({
             >
               <Plus className="h-4 w-4 shrink-0 text-accent" />
               <span>Add website panel</span>
-            </button>
-          </div>
-
-          <div className="space-y-1">
-            <div className="px-3 pb-1.5 text-xs font-medium text-text-muted">Ecosystem</div>
-            <button
-              type="button"
-              onClick={() => {
-                onSelectView('tools')
-                onCloseMobile()
-              }}
-              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-control ${
-                activeView === 'tools'
-                  ? 'border border-accent/30 bg-accent-subtle text-accent'
-                  : 'border border-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary'
-              }`}
-            >
-              <Wrench className="h-4 w-4 shrink-0" />
-              <span>Platform &amp; Tools Hub</span>
             </button>
           </div>
         </nav>

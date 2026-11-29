@@ -35,16 +35,16 @@ export default function SiteAdminPanel({
   panel,
   panels,
   blocklist,
+  subscribers = [],
   onToggleMaintenance,
   onDeletePanel,
-  mainPages,
-  onTogglePagePublished,
   aiKeys,
   onCreateAiKey,
   onRevokeAiKey,
   orders,
   onUpdateOrderStatus,
   events,
+  onClearLogs,
   onBlockEntity,
   onUnblockEntity,
   onPreviewLockout,
@@ -53,7 +53,6 @@ export default function SiteAdminPanel({
   const [probing, setProbing] = useState(false)
   const [newKeyLabel, setNewKeyLabel] = useState('')
   const [rateLimit, setRateLimit] = useState(60)
-  const [seoTitle, setSeoTitle] = useState('f0undr — Engineering, AI & Digital Systems')
 
   const siteEvents = events.filter((e) => e.siteId === panel.id)
 
@@ -183,75 +182,6 @@ export default function SiteAdminPanel({
             <AlertTriangle className="h-4 w-4 shrink-0" />
           )}
           <span>{healthStatus.detail}</span>
-        </div>
-      )}
-
-      {panel.type === 'main' && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="rounded-xl border border-border-subtle bg-bg-card xl:col-span-2">
-            <div className="border-b border-border-subtle px-5 py-4">
-              <h2 className="text-base font-semibold text-text-primary">
-                Routes &amp; OpenSEO status
-              </h2>
-              <p className="text-xs text-text-secondary">
-                Control published pages in Main Web (Next.js App Router).
-              </p>
-            </div>
-            <div className="divide-y divide-border-subtle">
-              {mainPages.map((page) => (
-                <div
-                  key={page.route}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
-                >
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs text-accent">{page.route}</span>
-                      <span className="text-sm font-medium text-text-primary">{page.title}</span>
-                    </div>
-                    <div className="mt-0.5 text-xs text-text-muted">
-                      OpenSEO: {page.seoScore} · Updated {page.updated}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onTogglePagePublished(page.route)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-control ${
-                      page.published
-                        ? 'border-status-ok/30 bg-status-ok/15 text-status-ok'
-                        : 'border-border-strong bg-bg text-text-muted'
-                    }`}
-                  >
-                    {page.published ? 'Published' : 'Draft'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-4 rounded-xl border border-border-subtle bg-bg-card p-5">
-            <h2 className="text-base font-semibold text-text-primary">Site metadata</h2>
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-text-secondary">
-                Global title template
-              </label>
-              <input
-                type="text"
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none"
-              />
-            </div>
-            <div className="rounded-lg border border-border-subtle bg-bg p-3.5 text-xs text-text-secondary">
-              <div className="font-medium text-text-primary">Active modules</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {panel.modules.map((m) => (
-                  <span key={m} className="rounded bg-bg-card px-2 py-1 text-text-secondary">
-                    {m}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
@@ -466,8 +396,81 @@ export default function SiteAdminPanel({
       <div className="rounded-xl border border-border-subtle bg-bg-card">
         <div className="border-b border-border-subtle px-5 py-4">
           <h2 className="text-base font-semibold text-text-primary">
+            Subscribers &amp; visitor mail ({subscribers.length})
+          </h2>
+        </div>
+        <div className="divide-y divide-border-subtle">
+          {subscribers.length === 0 ? (
+            <div className="px-5 py-6 text-sm text-text-muted">
+              No subscribers captured yet.
+            </div>
+          ) : (
+            subscribers.map((sub) => (
+              <div
+                key={sub.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"
+              >
+                <div>
+                  <div className="font-medium text-text-primary">{sub.email}</div>
+                  <div className="text-xs text-text-muted">
+                    <span className="font-mono text-accent">{sub.ip}</span> · {sub.location} · {sub.sourceSite}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onBlockEntity({
+                        value: sub.email,
+                        type: 'email',
+                        sites: ['all'],
+                        reason: `Blocked email from ${panel.name}`,
+                        blockedBy: '1-Click',
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+                  >
+                    <ShieldBan className="h-3 w-3" />
+                    Block email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onBlockEntity({
+                        value: sub.ip,
+                        type: 'ip',
+                        sites: ['all'],
+                        reason: `Blocked IP from ${panel.name}`,
+                        blockedBy: '1-Click',
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+                  >
+                    <ShieldBan className="h-3 w-3" />
+                    Block IP
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border-subtle bg-bg-card">
+        <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+          <h2 className="text-base font-semibold text-text-primary">
             Recent activity on {panel.name}
           </h2>
+          {onClearLogs && (
+            <button
+              type="button"
+              onClick={onClearLogs}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-status-err/30 bg-status-err/10 px-3 py-1.5 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete all logs
+            </button>
+          )}
         </div>
         <div className="divide-y divide-border-subtle">
           {siteEvents.length === 0 ? (
