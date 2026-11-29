@@ -6,6 +6,7 @@ export default function BlockedLockout3D({
   onClose,
   ipAddress = '182.185.14.92',
   email = '',
+  phone = '',
   siteName = 'founderteam.site',
   reason = 'Access denied by f0undr Security Firewall',
 }) {
@@ -108,6 +109,13 @@ export default function BlockedLockout3D({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-text-muted">Blocked email</span>
                 <span className="font-mono text-sm font-semibold text-status-err">{email}</span>
+              </div>
+            )}
+
+            {phone && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-text-muted">Blocked phone</span>
+                <span className="font-mono text-sm font-semibold text-status-err">{phone}</span>
               </div>
             )}
 

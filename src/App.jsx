@@ -322,6 +322,7 @@ export default function App() {
         onClose={() => setLockoutPreview(null)}
         ipAddress={lockoutPreview?.ipAddress}
         email={lockoutPreview?.email}
+        phone={lockoutPreview?.phone}
         siteName={lockoutPreview?.siteName}
         reason={lockoutPreview?.reason}
       />

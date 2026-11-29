@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ShieldBan, Eye, Trash2, Terminal, Globe, Mail, Wifi } from 'lucide-react'
+import { ShieldBan, Eye, Trash2, Terminal, Globe, Mail, Wifi, Phone } from 'lucide-react'
 
 export default function BlocklistSection({
   panels,
@@ -31,9 +31,16 @@ export default function BlocklistSection({
       ? [currentSiteId]
       : panels.map((p) => p.id)
 
+    const digits = trimmed.replace(/\D/g, '')
+    const detectedType = trimmed.includes('@')
+      ? 'email'
+      : !trimmed.includes('.') && digits.length >= 7
+      ? 'phone'
+      : 'ip'
+
     onBlockEntity({
       value: trimmed,
-      type: trimmed.includes('@') ? 'email' : 'ip',
+      type: detectedType,
       sites: targetSites,
       reason: reason.trim() || 'Blocked by administrator',
       blockedBy: 'Admin',
@@ -55,10 +62,10 @@ export default function BlocklistSection({
       <div className="flex flex-col gap-3 border-b border-border-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-text-primary">
-            IP &amp; Email Firewall
+            IP, Email &amp; Phone Firewall
           </h2>
           <p className="text-xs text-text-secondary">
-            Blocked visitors see the 3D &ldquo;You are blocked&rdquo; screen with their IP address.
+            Blocked visitors see the 3D &ldquo;You are blocked&rdquo; screen with their IP, email, or phone.
           </p>
         </div>
 
@@ -118,7 +125,7 @@ curl "http://localhost:5175/api/blocklist/check?ip=182.185.14.92&site=foundertea
           type="text"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="IP address (e.g. 182.185.14.92) or email..."
+          placeholder="IP address, email, or phone (+923001234567)..."
           className="flex-1 rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
         />
         <input
@@ -165,6 +172,8 @@ curl "http://localhost:5175/api/blocklist/check?ip=182.185.14.92&site=foundertea
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-status-err/30 bg-status-err/10 text-status-err">
                   {rule.type === 'email' ? (
                     <Mail className="h-4 w-4" />
+                  ) : rule.type === 'phone' ? (
+                    <Phone className="h-4 w-4" />
                   ) : (
                     <Wifi className="h-4 w-4" />
                   )}
@@ -195,6 +204,7 @@ curl "http://localhost:5175/api/blocklist/check?ip=182.185.14.92&site=foundertea
                     onPreviewLockout({
                       ipAddress: rule.type === 'ip' ? rule.value : '182.185.14.92',
                       email: rule.type === 'email' ? rule.value : '',
+                      phone: rule.type === 'phone' ? rule.value : '',
                       siteName: formatSiteLabels(rule.sites),
                       reason: rule.reason,
                     })

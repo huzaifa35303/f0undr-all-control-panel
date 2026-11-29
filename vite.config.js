@@ -73,6 +73,7 @@ function blocklistApiPlugin() {
           const detectedIp = rawSocketIp.replace(/^::ffff:/, '') === '::1' ? '127.0.0.1' : rawSocketIp.replace(/^::ffff:/, '')
           const ip = url.searchParams.get('ip')?.trim() || detectedIp
           const email = url.searchParams.get('email')?.trim().toLowerCase() || ''
+          const phone = (url.searchParams.get('phone')?.trim() || '').replace(/[^\d+]/g, '').replace(/^00/, '+')
           const site = url.searchParams.get('site')?.trim() || ''
           const items = readBlocklist()
           const match = items.find((item) => {
@@ -80,6 +81,7 @@ function blocklistApiPlugin() {
             if (!siteMatch) return false
             if (item.type === 'ip' && (item.value === ip || item.value === detectedIp)) return true
             if (email && item.type === 'email' && item.value.toLowerCase() === email) return true
+            if (phone && item.type === 'phone' && item.value.replace(/[^\d+]/g, '').replace(/^00/, '+') === phone) return true
             return false
           })
           return res.end(JSON.stringify({ blocked: Boolean(match), ip, rule: match || null }))
@@ -96,8 +98,15 @@ function blocklistApiPlugin() {
               const items = readBlocklist()
 
               if (url.pathname === '/api/blocklist/block') {
-                const value = String(payload.value || '').trim()
-                const type = payload.type === 'email' || value.includes('@') ? 'email' : 'ip'
+                const rawVal = String(payload.value || '').trim()
+                const digits = rawVal.replace(/\D/g, '')
+                const type =
+                  payload.type === 'email' || rawVal.includes('@')
+                    ? 'email'
+                    : payload.type === 'phone' || (!rawVal.includes('.') && digits.length >= 7)
+                    ? 'phone'
+                    : 'ip'
+                const value = type === 'phone' ? rawVal.replace(/[^\d+]/g, '').replace(/^00/, '+') : rawVal
                 const sites =
                   Array.isArray(payload.sites) && payload.sites.length > 0
                     ? payload.sites
