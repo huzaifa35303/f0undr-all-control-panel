@@ -1,0 +1,13 @@
+[
+  {
+    "id": "blk-2",
+    "type": "email",
+    "value": "spam.bot@mailinator.com",
+    "sites": [
+      "founder-order"
+    ],
+    "reason": "Repeated invalid order submissions",
+    "blockedBy": "Admin",
+    "createdAt": "2026-11-29 12:10"
+  }
+]
