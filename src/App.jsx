@@ -37,12 +37,13 @@ export default function App() {
   const [events, setEvents] = useState(INITIAL_VISITOR_EVENTS)
   const [tools, setTools] = useState(ECOSYSTEM_TOOLS)
   const [blocklist, setBlocklist] = useState([])
+  const [subscribers, setSubscribers] = useState([])
   const [lockoutPreview, setLockoutPreview] = useState(null)
   const [apiTarget, setApiTarget] = useState('live')
 
   const apiBase = apiTarget === 'live' ? 'https://www.f0undrteam.site' : ''
 
-  useEffect(() => {
+  function loadRemoteData() {
     fetch(`${apiBase}/api/blocklist`)
       .then((res) => res.json())
       .then((data) => {
@@ -50,9 +51,20 @@ export default function App() {
           setBlocklist(data.items)
         }
       })
-      .catch(() => {
-        // Fallback if API is unavailable
+      .catch(() => {})
+
+    fetch(`${apiBase}/api/subscribers`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.ok && Array.isArray(data.items)) {
+          setSubscribers(data.items)
+        }
       })
+      .catch(() => {})
+  }
+
+  useEffect(() => {
+    loadRemoteData()
   }, [apiBase])
 
   useEffect(() => {
@@ -269,6 +281,8 @@ export default function App() {
               panels={panels}
               events={events}
               blocklist={blocklist}
+              subscribers={subscribers}
+              onRefreshSubscribers={loadRemoteData}
               onSelectPanel={setActiveView}
               onOpenAddPanel={() => setIsAddModalOpen(true)}
               onRecordEvent={handleRecordEvent}

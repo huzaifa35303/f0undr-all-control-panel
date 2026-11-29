@@ -9,6 +9,7 @@ import {
   Activity,
   Plus,
   ShieldBan,
+  RefreshCw,
 } from 'lucide-react'
 import BlocklistSection from './BlocklistSection.jsx'
 
@@ -31,6 +32,8 @@ export default function OverviewPanel({
   panels,
   events,
   blocklist,
+  subscribers = [],
+  onRefreshSubscribers,
   onSelectPanel,
   onOpenAddPanel,
   onRecordEvent,
@@ -273,6 +276,107 @@ export default function OverviewPanel({
         onUnblockEntity={onUnblockEntity}
         onPreviewLockout={onPreviewLockout}
       />
+
+      <section className="rounded-xl border border-border-subtle bg-bg-card">
+        <div className="flex flex-col gap-3 border-b border-border-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-text-primary">
+              Subscribers &amp; visitor intelligence
+            </h2>
+            <p className="text-xs text-text-secondary">
+              Emails captured from Subscribe Us across all websites with IP, location, and 1-click blocking.
+            </p>
+          </div>
+          {onRefreshSubscribers && (
+            <button
+              type="button"
+              onClick={onRefreshSubscribers}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-bg px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-bg-hover transition-control"
+            >
+              <RefreshCw className="h-3.5 w-3.5 text-accent" />
+              Refresh
+            </button>
+          )}
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border-subtle text-xs text-text-muted">
+                <th className="px-5 py-3 font-medium">Email</th>
+                <th className="px-5 py-3 font-medium">IP &amp; Location</th>
+                <th className="px-5 py-3 font-medium">Source Website</th>
+                <th className="px-5 py-3 font-medium">Subscribed</th>
+                <th className="px-5 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {subscribers.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-8 text-center text-sm text-text-muted">
+                    No subscribers captured yet.
+                  </td>
+                </tr>
+              ) : (
+                subscribers.map((sub) => (
+                  <tr key={sub.id} className="hover:bg-bg-hover/60 transition-control">
+                    <td className="px-5 py-3.5">
+                      <div className="font-medium text-text-primary">{sub.email}</div>
+                      <div className="max-w-xs truncate text-xs text-text-muted">{sub.userAgent}</div>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5">
+                      <div className="font-mono text-xs text-accent">{sub.ip}</div>
+                      <div className="text-xs text-text-muted">{sub.location}</div>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-text-secondary">
+                      {sub.sourceSite}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-xs text-text-muted">
+                      {sub.createdAt}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onBlockEntity({
+                              value: sub.email,
+                              type: 'email',
+                              sites: ['all'],
+                              reason: `Blocked email from ${sub.sourceSite}`,
+                              blockedBy: '1-Click',
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+                        >
+                          <ShieldBan className="h-3 w-3" />
+                          Block email
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onBlockEntity({
+                              value: sub.ip,
+                              type: 'ip',
+                              sites: ['all'],
+                              reason: `Blocked IP from ${sub.sourceSite}`,
+                              blockedBy: '1-Click',
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+                        >
+                          <ShieldBan className="h-3 w-3" />
+                          Block IP
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   )
 }
