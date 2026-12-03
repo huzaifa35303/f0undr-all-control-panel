@@ -11,8 +11,12 @@ import {
   Globe,
   ShoppingBag,
   Bot,
+  HardDrive,
+  UserCog,
   Layers,
   ShieldBan,
+  Users,
+  Cpu,
 } from 'lucide-react'
 import BlocklistSection from './BlocklistSection.jsx'
 
@@ -31,11 +35,31 @@ function OrderStatusSelect({ value, onChange }) {
   )
 }
 
+const RESTRICTION_OPTIONS = [
+  'Full Access',
+  'Read-Only Drive',
+  'AI Rate-Limited',
+  'No Orders',
+  'Suspended',
+]
+
 export default function SiteAdminPanel({
   panel,
   panels,
   blocklist,
   subscribers = [],
+  teamMembers = [],
+  onAddMember,
+  onUpdateMember,
+  onDeleteMember,
+  driveFiles = [],
+  onAddDriveFile,
+  onUpdateDriveAccess,
+  onDeleteDriveFile,
+  accounts = [],
+  onAddAccount,
+  onToggleAccountRestriction,
+  onDeleteAccount,
   onToggleMaintenance,
   onDeletePanel,
   aiKeys,
@@ -45,6 +69,7 @@ export default function SiteAdminPanel({
   onUpdateOrderStatus,
   events,
   onClearLogs,
+  onRemoveEvent,
   onBlockEntity,
   onUnblockEntity,
   onPreviewLockout,
@@ -53,6 +78,27 @@ export default function SiteAdminPanel({
   const [probing, setProbing] = useState(false)
   const [newKeyLabel, setNewKeyLabel] = useState('')
   const [rateLimit, setRateLimit] = useState(60)
+
+  // Main Web content & member form
+  const [heroHeadline, setHeroHeadline] = useState(
+    'We engineer software, build games, and forge AI agents.'
+  )
+  const [memberName, setMemberName] = useState('')
+  const [memberRole, setMemberRole] = useState('')
+
+  // f0undr AI ID & Model controls
+  const [aiId, setAiId] = useState('f0undr-ai-core')
+  const [aiModel, setAiModel] = useState('verdant-1')
+
+  // f0undr Drive form
+  const [fileName, setFileName] = useState('')
+  const [fileAccess, setFileAccess] = useState('Accounts Only')
+
+  // f0undr Accounts form
+  const [accName, setAccName] = useState('')
+  const [accEmail, setAccEmail] = useState('')
+  const [accPass, setAccPass] = useState('')
+  const [accRole, setAccRole] = useState('Member')
 
   const siteEvents = events.filter((e) => e.siteId === panel.id)
 
@@ -93,6 +139,10 @@ export default function SiteAdminPanel({
       ? ShoppingBag
       : panel.type === 'main'
       ? Globe
+      : panel.type === 'drive'
+      ? HardDrive
+      : panel.type === 'accounts'
+      ? UserCog
       : Layers
 
   return (
@@ -185,6 +235,108 @@ export default function SiteAdminPanel({
         </div>
       )}
 
+      {panel.type === 'main' && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <div className="rounded-xl border border-border-subtle bg-bg-card xl:col-span-2">
+            <div className="flex flex-col gap-3 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-accent" />
+                <h2 className="text-base font-semibold text-text-primary">
+                  Team members &amp; names
+                </h2>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (!memberName.trim()) return
+                  onAddMember({
+                    id: `tm-${Date.now()}`,
+                    name: memberName.trim(),
+                    role: memberRole.trim() || 'Engineer',
+                    handle: `@${memberName.trim().toLowerCase().replace(/\s+/g, '')}`,
+                    active: true,
+                  })
+                  setMemberName('')
+                  setMemberRole('')
+                }}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={memberName}
+                  onChange={(e) => setMemberName(e.target.value)}
+                  placeholder="Member name..."
+                  className="rounded-lg border border-border-strong bg-bg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={memberRole}
+                  onChange={(e) => setMemberRole(e.target.value)}
+                  placeholder="Role..."
+                  className="rounded-lg border border-border-strong bg-bg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg hover:opacity-90"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add
+                </button>
+              </form>
+            </div>
+
+            <div className="divide-y divide-border-subtle">
+              {teamMembers.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                >
+                  <div className="flex flex-1 flex-wrap items-center gap-3">
+                    <input
+                      type="text"
+                      value={m.name}
+                      onChange={(e) => onUpdateMember(m.id, { name: e.target.value })}
+                      aria-label="Member name"
+                      className="rounded-md border border-border-strong bg-bg px-2.5 py-1 text-sm font-medium text-text-primary focus:border-accent focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={m.role}
+                      onChange={(e) => onUpdateMember(m.id, { role: e.target.value })}
+                      aria-label="Member role"
+                      className="rounded-md border border-border-subtle bg-bg px-2.5 py-1 text-xs text-text-secondary focus:border-accent focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteMember(m.id)}
+                    className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs text-status-err hover:bg-status-err/20 transition-control"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4 rounded-xl border border-border-subtle bg-bg-card p-5">
+            <h2 className="text-base font-semibold text-text-primary">Main site content</h2>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-text-secondary">
+                Hero headline
+              </label>
+              <textarea
+                rows={3}
+                value={heroHeadline}
+                onChange={(e) => setHeroHeadline(e.target.value)}
+                className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {panel.type === 'ai' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <div className="rounded-xl border border-border-subtle bg-bg-card xl:col-span-2">
@@ -194,7 +346,7 @@ export default function SiteAdminPanel({
                   f0undr AI API keys
                 </h2>
                 <p className="text-xs text-text-secondary">
-                  Manages keys for /v1/chat/completions and /api/chat (verdant-1).
+                  Manages keys for /v1/chat/completions and /api/chat.
                 </p>
               </div>
               <form onSubmit={handleAddKey} className="flex items-center gap-2">
@@ -256,7 +408,38 @@ export default function SiteAdminPanel({
           </div>
 
           <div className="space-y-4 rounded-xl border border-border-subtle bg-bg-card p-5">
-            <h2 className="text-base font-semibold text-text-primary">Engine &amp; rate limits</h2>
+            <div className="flex items-center gap-2">
+              <Cpu className="h-4 w-4 text-accent" />
+              <h2 className="text-base font-semibold text-text-primary">AI ID &amp; Model</h2>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-text-secondary">
+                AI ID (ai.f0undrteam.site)
+              </label>
+              <input
+                type="text"
+                value={aiId}
+                onChange={(e) => setAiId(e.target.value)}
+                className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 font-mono text-xs text-text-primary focus:border-accent focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-text-secondary">
+                Active AI Model
+              </label>
+              <select
+                value={aiModel}
+                onChange={(e) => setAiModel(e.target.value)}
+                className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 font-mono text-xs text-text-primary focus:border-accent focus:outline-none"
+              >
+                <option value="verdant-1">verdant-1 (Earth &amp; Search)</option>
+                <option value="kortex-1">kortex-1 (Deep Reasoning)</option>
+                <option value="aura-1">aura-1 (Voice &amp; Chat)</option>
+              </select>
+            </div>
+
             <div>
               <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary">
                 <span>Requests per minute / IP</span>
@@ -271,20 +454,6 @@ export default function SiteAdminPanel({
                 onChange={(e) => setRateLimit(Number(e.target.value))}
                 className="w-full accent-[var(--color-accent)]"
               />
-            </div>
-            <div className="space-y-2 rounded-lg border border-border-subtle bg-bg p-3.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-text-muted">Active model</span>
-                <span className="font-mono text-text-primary">verdant-1</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-muted">Chat endpoint</span>
-                <span className="font-mono text-text-primary">/v1/chat/completions</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-muted">Health check</span>
-                <span className="font-mono text-text-primary">/api/health</span>
-              </div>
             </div>
           </div>
         </div>
@@ -358,6 +527,218 @@ export default function SiteAdminPanel({
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {panel.type === 'drive' && (
+        <div className="rounded-xl border border-border-subtle bg-bg-card">
+          <div className="flex flex-col gap-3 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-text-primary">
+                f0undr Drive files &amp; access
+              </h2>
+              <p className="text-xs text-text-secondary">
+                Manage files hosted on drive.f0undrteam.site and who can download them.
+              </p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!fileName.trim()) return
+                onAddDriveFile({
+                  id: `drv-${Date.now()}`,
+                  name: fileName.trim(),
+                  size: 'New',
+                  access: fileAccess,
+                  updated: new Date().toISOString().slice(0, 10),
+                })
+                setFileName('')
+              }}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <input
+                type="text"
+                value={fileName}
+                onChange={(e) => setFileName(e.target.value)}
+                placeholder="File or folder name..."
+                className="rounded-lg border border-border-strong bg-bg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+              />
+              <select
+                value={fileAccess}
+                onChange={(e) => setFileAccess(e.target.value)}
+                className="rounded-lg border border-border-strong bg-bg px-2.5 py-1.5 text-xs text-text-primary focus:border-accent focus:outline-none"
+              >
+                <option value="Public">Public</option>
+                <option value="Accounts Only">Accounts Only</option>
+                <option value="Restricted">Restricted</option>
+              </select>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg hover:opacity-90"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add file
+              </button>
+            </form>
+          </div>
+
+          <div className="divide-y divide-border-subtle">
+            {driveFiles.map((file) => (
+              <div
+                key={file.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+              >
+                <div>
+                  <div className="font-mono text-sm font-medium text-text-primary">{file.name}</div>
+                  <div className="text-xs text-text-muted">
+                    {file.size} · Updated {file.updated}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={file.access}
+                    onChange={(e) => onUpdateDriveAccess(file.id, e.target.value)}
+                    className="rounded-md border border-border-strong bg-bg px-2.5 py-1 text-xs text-text-primary focus:border-accent focus:outline-none"
+                  >
+                    <option value="Public">Public</option>
+                    <option value="Accounts Only">Accounts Only</option>
+                    <option value="Restricted">Restricted</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteDriveFile(file.id)}
+                    className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs text-status-err hover:bg-status-err/20 transition-control"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {panel.type === 'accounts' && (
+        <div className="rounded-xl border border-border-subtle bg-bg-card">
+          <div className="border-b border-border-subtle px-5 py-4">
+            <h2 className="text-base font-semibold text-text-primary">
+              f0undr Accounts &amp; Restrictions
+            </h2>
+            <p className="text-xs text-text-secondary">
+              Create accounts with name, email, password, and apply per-user restrictions.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!accEmail.trim() || !accPass) return
+              onAddAccount({
+                id: `acc-${Date.now()}`,
+                name: accName.trim() || accEmail.split('@')[0],
+                email: accEmail.trim().toLowerCase(),
+                password: accPass,
+                role: accRole,
+                restrictions: ['Full Access'],
+                suspended: false,
+              })
+              setAccName('')
+              setAccEmail('')
+              setAccPass('')
+            }}
+            className="grid grid-cols-1 gap-3 border-b border-border-subtle p-5 md:grid-cols-5"
+          >
+            <input
+              type="text"
+              value={accName}
+              onChange={(e) => setAccName(e.target.value)}
+              placeholder="Full name"
+              className="rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+            />
+            <input
+              type="email"
+              required
+              value={accEmail}
+              onChange={(e) => setAccEmail(e.target.value)}
+              placeholder="Email"
+              className="rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+            />
+            <input
+              type="text"
+              required
+              value={accPass}
+              onChange={(e) => setAccPass(e.target.value)}
+              placeholder="Password"
+              className="rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+            />
+            <select
+              value={accRole}
+              onChange={(e) => setAccRole(e.target.value)}
+              className="rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none"
+            >
+              <option value="Owner">Owner</option>
+              <option value="Admin">Admin</option>
+              <option value="Member">Member</option>
+            </select>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90 transition-control"
+            >
+              <Plus className="h-4 w-4" />
+              Create account
+            </button>
+          </form>
+
+          <div className="divide-y divide-border-subtle">
+            {accounts.map((acc) => (
+              <div key={acc.id} className="space-y-3 px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-text-primary">{acc.name}</span>
+                      <span className="rounded bg-bg px-2 py-0.5 text-xs text-text-secondary">
+                        {acc.role}
+                      </span>
+                    </div>
+                    <div className="font-mono text-xs text-text-muted">
+                      {acc.email} · pass: {acc.password}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteAccount(acc.id)}
+                    className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs text-status-err hover:bg-status-err/20 transition-control"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {RESTRICTION_OPTIONS.map((opt) => {
+                    const active = acc.restrictions.includes(opt)
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => onToggleAccountRestriction(acc.id, opt)}
+                        className={`rounded-md border px-2.5 py-1 text-xs transition-control ${
+                          active
+                            ? opt === 'Suspended'
+                              ? 'border-status-err/40 bg-status-err/15 text-status-err'
+                              : 'border-accent/40 bg-accent-subtle text-accent'
+                            : 'border-border-subtle bg-bg text-text-muted hover:text-text-primary'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -488,7 +869,19 @@ export default function SiteAdminPanel({
                   <span className="mx-2 text-text-muted">/</span>
                   <span className="text-text-primary">{evt.action}</span>
                 </div>
-                <span className="text-xs text-text-muted">{evt.timestamp}</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs text-text-muted">{evt.timestamp}</span>
+                  {onRemoveEvent && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveEvent(evt.id)}
+                      className="rounded p-1 text-text-muted hover:text-status-err"
+                      aria-label="Remove visitor activity"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             ))
           )}

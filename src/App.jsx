@@ -1,20 +1,55 @@
 import React, { useState, useEffect } from 'react'
-import { Menu, Plus } from 'lucide-react'
+import { Menu, Plus, LogOut } from 'lucide-react'
 import Sidebar from './components/Sidebar.jsx'
 import OverviewPanel from './components/OverviewPanel.jsx'
 import SiteAdminPanel from './components/SiteAdminPanel.jsx'
+import SeoRankingPanel from './components/SeoRankingPanel.jsx'
+import OwnerPanel from './components/OwnerPanel.jsx'
+import LoginGate from './components/LoginGate.jsx'
 import AddPanelModal from './components/AddPanelModal.jsx'
 import BlockedLockout3D from './components/BlockedLockout3D.jsx'
 import {
   DEFAULT_PANELS,
+  INITIAL_TEAM_MEMBERS,
+  INITIAL_DRIVE_FILES,
+  INITIAL_ACCOUNTS,
+  INITIAL_SEO_KEYWORDS,
   INITIAL_AI_KEYS,
   INITIAL_ORDERS,
   INITIAL_VISITOR_EVENTS,
 } from './data/ecosystem.js'
 
 const STORAGE_KEY = 'f0undr_admin_panels_v2'
+const AUTH_STORAGE_KEY = 'f0undr_admin_auth_v1'
+const CONTROL_USERS_KEY = 'f0undr_control_users_v1'
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 days (1 month)
+
+function loadValidSession() {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.expiresAt || Date.now() > parsed.expiresAt) {
+      localStorage.removeItem(AUTH_STORAGE_KEY)
+      return null
+    }
+    return parsed.user || null
+  } catch {
+    return null
+  }
+}
 
 export default function App() {
+  const [currentUser, setCurrentUser] = useState(loadValidSession)
+  const [controlUsers, setControlUsers] = useState(() => {
+    try {
+      const saved = localStorage.getItem(CONTROL_USERS_KEY)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
   const [panels, setPanels] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
@@ -27,6 +62,11 @@ export default function App() {
   const [activeView, setActiveView] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+
+  const [teamMembers, setTeamMembers] = useState(INITIAL_TEAM_MEMBERS)
+  const [driveFiles, setDriveFiles] = useState(INITIAL_DRIVE_FILES)
+  const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS)
+  const [seoKeywords, setSeoKeywords] = useState(INITIAL_SEO_KEYWORDS)
 
   const [aiKeys, setAiKeys] = useState(INITIAL_AI_KEYS)
   const [orders, setOrders] = useState(INITIAL_ORDERS)
@@ -59,16 +99,41 @@ export default function App() {
   }
 
   useEffect(() => {
-    loadRemoteData()
-  }, [apiBase])
+    if (currentUser) {
+      loadRemoteData()
+    }
+  }, [apiBase, currentUser])
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(panels))
-    } catch {
-      // Ignore storage quota errors
-    }
+    } catch {}
   }, [panels])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CONTROL_USERS_KEY, JSON.stringify(controlUsers))
+    } catch {}
+  }, [controlUsers])
+
+  function handleLogin(user) {
+    setCurrentUser(user)
+    try {
+      localStorage.setItem(
+        AUTH_STORAGE_KEY,
+        JSON.stringify({ user, expiresAt: Date.now() + SESSION_TTL_MS })
+      )
+    } catch {}
+  }
+
+  function handleLogout() {
+    setCurrentUser(null)
+    localStorage.removeItem(AUTH_STORAGE_KEY)
+  }
+
+  if (!currentUser) {
+    return <LoginGate controlUsers={controlUsers} onLogin={handleLogin} />
+  }
 
   const activePanel = panels.find((p) => p.id === activeView) || null
 
@@ -80,7 +145,7 @@ export default function App() {
         id: `evt-${Date.now()}`,
         siteId: newPanel.id,
         siteName: newPanel.name,
-        visitor: 'admin',
+        visitor: currentUser.email,
         location: 'Control Panel',
         action: `Registered new website panel (${newPanel.subtitle})`,
         path: '/admin/panels',
@@ -110,6 +175,10 @@ export default function App() {
     }
   }
 
+  function handleRemoveEvent(eventId) {
+    setEvents((prev) => prev.filter((e) => e.id !== eventId))
+  }
+
   function handleCreateAiKey(label) {
     const suffix = Math.random().toString(16).slice(2, 6)
     const prefix = `f0_live_${Math.random().toString(16).slice(2, 6)}...${suffix}`
@@ -136,12 +205,6 @@ export default function App() {
 
   function handleRecordEvent(evt) {
     setEvents((prev) => [evt, ...prev])
-  }
-
-  function handleToggleTool(toolId) {
-    setTools((prev) =>
-      prev.map((t) => (t.id === toolId ? { ...t, enabled: !t.enabled } : t))
-    )
   }
 
   async function handleBlockEntity({ value, type, sites, reason, blockedBy }) {
@@ -196,9 +259,7 @@ export default function App() {
         setBlocklist(data.items)
         return
       }
-    } catch {
-      // Fallback
-    }
+    } catch {}
     setBlocklist((prev) => prev.filter((item) => item.id !== id))
   }
 
@@ -227,6 +288,10 @@ export default function App() {
             <div className="text-sm font-medium text-text-secondary">
               {activeView === 'overview'
                 ? 'Overview & Live Users'
+                : activeView === 'seo'
+                ? 'Ranking & Keywords'
+                : activeView === 'owner'
+                ? 'Owner Panel'
                 : activePanel
                 ? `${activePanel.name} Admin`
                 : 'Control Panel'}
@@ -267,6 +332,16 @@ export default function App() {
               <Plus className="h-3.5 w-3.5" />
               Add panel
             </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-bg-card px-3 py-1.5 text-xs font-medium text-text-secondary hover:border-status-err/40 hover:text-status-err transition-control"
+              title={`Signed in as ${currentUser.email}`}
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
           </div>
         </header>
 
@@ -279,6 +354,7 @@ export default function App() {
               subscribers={subscribers}
               onRefreshSubscribers={loadRemoteData}
               onClearLogs={() => handleClearLogs(null)}
+              onRemoveEvent={handleRemoveEvent}
               onSelectPanel={setActiveView}
               onOpenAddPanel={() => setIsAddModalOpen(true)}
               onRecordEvent={handleRecordEvent}
@@ -288,12 +364,75 @@ export default function App() {
             />
           )}
 
+          {activeView === 'seo' && (
+            <SeoRankingPanel
+              panels={panels}
+              keywords={seoKeywords}
+              onAddKeyword={(kw) => setSeoKeywords((prev) => [kw, ...prev])}
+              onUpdateRank={(id, rank) =>
+                setSeoKeywords((prev) => prev.map((k) => (k.id === id ? { ...k, rank } : k)))
+              }
+              onDeleteKeyword={(id) =>
+                setSeoKeywords((prev) => prev.filter((k) => k.id !== id))
+              }
+            />
+          )}
+
+          {activeView === 'owner' && (
+            <OwnerPanel
+              currentUser={currentUser}
+              controlUsers={controlUsers}
+              onAddUser={(u) => setControlUsers((prev) => [u, ...prev])}
+              onToggleUserActive={(id) =>
+                setControlUsers((prev) =>
+                  prev.map((u) => (u.id === id ? { ...u, active: !u.active } : u))
+                )
+              }
+              onDeleteUser={(id) =>
+                setControlUsers((prev) => prev.filter((u) => u.id !== id))
+              }
+            />
+          )}
+
           {activePanel && (
             <SiteAdminPanel
               panel={activePanel}
               panels={panels}
               blocklist={blocklist}
               subscribers={subscribers}
+              teamMembers={teamMembers}
+              onAddMember={(m) => setTeamMembers((prev) => [...prev, m])}
+              onUpdateMember={(id, patch) =>
+                setTeamMembers((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)))
+              }
+              onDeleteMember={(id) =>
+                setTeamMembers((prev) => prev.filter((m) => m.id !== id))
+              }
+              driveFiles={driveFiles}
+              onAddDriveFile={(f) => setDriveFiles((prev) => [f, ...prev])}
+              onUpdateDriveAccess={(id, access) =>
+                setDriveFiles((prev) => prev.map((f) => (f.id === id ? { ...f, access } : f)))
+              }
+              onDeleteDriveFile={(id) =>
+                setDriveFiles((prev) => prev.filter((f) => f.id !== id))
+              }
+              accounts={accounts}
+              onAddAccount={(a) => setAccounts((prev) => [a, ...prev])}
+              onToggleAccountRestriction={(id, opt) =>
+                setAccounts((prev) =>
+                  prev.map((a) => {
+                    if (a.id !== id) return a
+                    const has = a.restrictions.includes(opt)
+                    const next = has
+                      ? a.restrictions.filter((r) => r !== opt)
+                      : [...a.restrictions, opt]
+                    return { ...a, restrictions: next.length ? next : ['Full Access'] }
+                  })
+                )
+              }
+              onDeleteAccount={(id) =>
+                setAccounts((prev) => prev.filter((a) => a.id !== id))
+              }
               onToggleMaintenance={handleToggleMaintenance}
               onDeletePanel={handleDeletePanel}
               aiKeys={aiKeys}
@@ -303,6 +442,7 @@ export default function App() {
               onUpdateOrderStatus={handleUpdateOrderStatus}
               events={events}
               onClearLogs={() => handleClearLogs(activePanel.id)}
+              onRemoveEvent={handleRemoveEvent}
               onBlockEntity={handleBlockEntity}
               onUnblockEntity={handleUnblockEntity}
               onPreviewLockout={setLockoutPreview}

@@ -4,6 +4,10 @@ import {
   Globe,
   Bot,
   ShoppingBag,
+  HardDrive,
+  UserCog,
+  TrendingUp,
+  Crown,
   Layers,
   Plus,
   X,
@@ -13,6 +17,8 @@ function getPanelIcon(type) {
   if (type === 'ai') return Bot
   if (type === 'order') return ShoppingBag
   if (type === 'main') return Globe
+  if (type === 'drive') return HardDrive
+  if (type === 'accounts') return UserCog
   return Layers
 }
 
@@ -46,7 +52,7 @@ export default function Sidebar({
             </div>
             <div>
               <div className="text-sm font-semibold text-text-primary">f0undr Control</div>
-              <div className="text-xs text-text-muted">Multi-site admin</div>
+              <div className="text-xs text-text-muted">controlpanel.f0undrteam.site</div>
             </div>
           </div>
           <button
@@ -76,6 +82,38 @@ export default function Sidebar({
             >
               <LayoutDashboard className="h-4 w-4 shrink-0" />
               <span>Overview &amp; Live Users</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSelectView('seo')
+                onCloseMobile()
+              }}
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-control ${
+                activeView === 'seo'
+                  ? 'border border-accent/30 bg-accent-subtle text-accent'
+                  : 'border border-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+              }`}
+            >
+              <TrendingUp className="h-4 w-4 shrink-0" />
+              <span>Ranking &amp; Keywords</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSelectView('owner')
+                onCloseMobile()
+              }}
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-control ${
+                activeView === 'owner'
+                  ? 'border border-accent/30 bg-accent-subtle text-accent'
+                  : 'border border-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+              }`}
+            >
+              <Crown className="h-4 w-4 shrink-0" />
+              <span>Owner Panel</span>
             </button>
           </div>
 

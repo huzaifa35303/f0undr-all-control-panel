@@ -36,6 +36,7 @@ export default function OverviewPanel({
   subscribers = [],
   onRefreshSubscribers,
   onClearLogs,
+  onRemoveEvent,
   onSelectPanel,
   onOpenAddPanel,
   onRecordEvent,
@@ -257,22 +258,34 @@ export default function OverviewPanel({
                       {evt.timestamp}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onBlockEntity({
-                            value: evt.visitor,
-                            type: evt.visitor.includes('@') ? 'email' : 'ip',
-                            sites: ['all'],
-                            reason: `Blocked from ${evt.siteName} activity feed`,
-                            blockedBy: '1-Click',
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
-                      >
-                        <ShieldBan className="h-3 w-3" />
-                        Block all
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onBlockEntity({
+                              value: evt.visitor,
+                              type: evt.visitor.includes('@') ? 'email' : 'ip',
+                              sites: ['all'],
+                              reason: `Blocked from ${evt.siteName} activity feed`,
+                              blockedBy: '1-Click',
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-md border border-status-err/30 bg-status-err/10 px-2.5 py-1 text-xs font-medium text-status-err hover:bg-status-err/20 transition-control"
+                        >
+                          <ShieldBan className="h-3 w-3" />
+                          Block all
+                        </button>
+                        {onRemoveEvent && (
+                          <button
+                            type="button"
+                            onClick={() => onRemoveEvent(evt.id)}
+                            className="inline-flex items-center gap-1 rounded-md border border-border-strong px-2 py-1 text-xs text-text-secondary hover:border-status-err/40 hover:text-status-err transition-control"
+                            aria-label="Remove visitor log"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

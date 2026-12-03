@@ -9,7 +9,7 @@ export const DEFAULT_PANELS = [
     folder: 'Main Web',
     type: 'main',
     maintenance: false,
-    modules: ['Pages & Routes', 'OpenSEO', 'Case Studies', 'Contact Inbox'],
+    modules: ['Team Members', 'Site Content', 'Subscribers', 'Firewall'],
   },
   {
     id: 'founder-ai',
@@ -21,7 +21,7 @@ export const DEFAULT_PANELS = [
     folder: 'f0undr Ai',
     type: 'ai',
     maintenance: false,
-    modules: ['API Keys', 'Chat Completions', 'Rate Limiter', 'Search Indexer'],
+    modules: ['AI ID & Model', 'API Keys', 'Rate Limiter', 'Firewall'],
   },
   {
     id: 'founder-order',
@@ -33,20 +33,76 @@ export const DEFAULT_PANELS = [
     folder: 'f0undr-order',
     type: 'order',
     maintenance: false,
-    modules: ['Order Queue', 'Service Catalog', 'Currency Rates', 'Client Intake'],
+    modules: ['Order Queue', 'Client Intake', 'Firewall'],
+  },
+  {
+    id: 'founder-drive',
+    name: 'f0undr Drive',
+    subtitle: 'drive.f0undrteam.site',
+    domain: 'https://drive.f0undrteam.site',
+    localUrl: 'http://localhost:3004',
+    stack: 'Cloud Storage · Access Control',
+    folder: 'f0undr-drive',
+    type: 'drive',
+    maintenance: false,
+    modules: ['Files & Folders', 'Permissions', 'Storage Quota'],
+  },
+  {
+    id: 'founder-accounts',
+    name: 'f0undr Accounts',
+    subtitle: 'accounts.f0undrteam.site',
+    domain: 'https://accounts.f0undrteam.site',
+    localUrl: 'http://localhost:3005',
+    stack: 'Identity · Restrictions',
+    folder: 'f0undr-accounts',
+    type: 'accounts',
+    maintenance: false,
+    modules: ['User Directory', 'Restrictions', 'Credentials'],
   },
 ]
 
-export const INITIAL_MAIN_PAGES = [
-  { route: '/', title: 'Home — f0undr Engineering Studio', published: true, seoScore: 'Indexed', updated: 'Today' },
-  { route: '/capabilities', title: 'Capabilities & Stack', published: true, seoScore: 'Indexed', updated: 'Today' },
-  { route: '/work', title: 'Selected Work & Case Studies', published: true, seoScore: 'Indexed', updated: 'Yesterday' },
-  { route: '/order', title: 'Start a Project / Order', published: true, seoScore: 'Indexed', updated: 'Yesterday' },
-  { route: '/contact', title: 'Contact & Consultation', published: true, seoScore: 'Indexed', updated: '2d ago' },
+export const INITIAL_TEAM_MEMBERS = [
+  { id: 'tm-1', name: 'M. Huzaifa', role: 'Founder & Lead Architect', handle: '@huzaifa', active: true },
+  { id: 'tm-2', name: 'Ayan', role: 'AI & Systems Engineer', handle: '@ayan', active: true },
+  { id: 'tm-3', name: 'Ali', role: 'Full-Stack & Mobile Lead', handle: '@ali', active: true },
+]
+
+export const INITIAL_DRIVE_FILES = [
+  { id: 'drv-1', name: 'f0undr-brand-kit.zip', size: '42 MB', access: 'Public', updated: '2026-12-01' },
+  { id: 'drv-2', name: 'f0undr-OS-v7.0.1-universal.apk', size: '68 MB', access: 'Accounts Only', updated: '2026-11-29' },
+  { id: 'drv-3', name: 'client-proposals-2026.pdf', size: '4.8 MB', access: 'Restricted', updated: '2026-12-02' },
+]
+
+export const INITIAL_ACCOUNTS = [
+  {
+    id: 'acc-1',
+    name: 'M. Huzaifa',
+    email: 'huzaifa.founder@gmail.com',
+    password: '@huzaifa.founder@gmail.com',
+    role: 'Owner',
+    restrictions: ['Full Access'],
+    suspended: false,
+  },
+  {
+    id: 'acc-2',
+    name: 'Client Demo',
+    email: 'client@f0undrteam.site',
+    password: 'demo-user-2026',
+    role: 'Member',
+    restrictions: ['Read-Only Drive', 'AI Rate-Limited'],
+    suspended: false,
+  },
+]
+
+export const INITIAL_SEO_KEYWORDS = [
+  { id: 'kw-1', site: 'f0undrteam.site', keyword: 'f0undr studio software agency', targetUrl: '/', rank: '#1', intent: 'Brand' },
+  { id: 'kw-2', site: 'f0undrteam.site', keyword: 'custom ai agents development', targetUrl: '/capabilities', rank: '#4', intent: 'Commercial' },
+  { id: 'kw-3', site: 'ai.f0undrteam.site', keyword: 'f0undr ai verdant 1', targetUrl: '/', rank: '#1', intent: 'Product' },
+  { id: 'kw-4', site: 'order.f0undrteam.site', keyword: 'order custom website app f0undr', targetUrl: '/', rank: '#2', intent: 'Transactional' },
 ]
 
 export const INITIAL_AI_KEYS = [
-  { id: 'key-1', label: 'founderteam-web-prod', prefix: 'f0_live_98a1...e4c2', scope: 'chat, models', active: true, created: '2026-11-28' },
+  { id: 'key-1', label: 'f0undrteam-web-prod', prefix: 'f0_live_98a1...e4c2', scope: 'chat, models', active: true, created: '2026-11-28' },
   { id: 'key-2', label: 'order-intake-assistant', prefix: 'f0_live_31b7...90f1', scope: 'chat', active: true, created: '2026-11-29' },
 ]
 
@@ -138,89 +194,5 @@ export const INITIAL_VISITOR_EVENTS = [
     path: '/sitemap.xml',
     category: 'SEO',
     timestamp: '27 mins ago',
-  },
-]
-
-export const ECOSYSTEM_TOOLS = [
-  {
-    id: 'agents',
-    name: 'Agents',
-    category: 'Orchestration',
-    description: 'Autonomous subagents for research, UI review, deployment, and codebase operations.',
-    endpoint: 'Subagent Runtime · Active',
-    enabled: true,
-    controls: ['Delegate Task', 'View Active Queue', 'Policy Guardrails'],
-  },
-  {
-    id: 'codebase-memory',
-    name: 'Codebase Memory',
-    category: 'Knowledge',
-    description: 'Repository symbol graph and cross-file dependency index across Main Web, f0undr Ai, and f0undr-order.',
-    endpoint: 'MCP · codebase-memory',
-    enabled: true,
-    controls: ['Re-index Workspace', 'Search Graph', 'Check Coverage'],
-  },
-  {
-    id: 'mcp',
-    name: 'MCP Servers',
-    category: 'Protocol',
-    description: 'Connected Model Context Protocol bridges for codebase, notebooks, structure, and analysis.',
-    endpoint: 'Local & Plugin MCPs',
-    enabled: true,
-    controls: ['Inspect Connections', 'Test Tool Call', 'Refresh Schemas'],
-  },
-  {
-    id: 'graphify',
-    name: 'Graphify',
-    category: 'Architecture',
-    description: 'Transforms code, docs, and system specs into clustered knowledge graphs and audit maps.',
-    endpoint: 'Skill · graphify',
-    enabled: true,
-    controls: ['Generate Ecosystem Graph', 'Export JSON', 'View Clusters'],
-  },
-  {
-    id: 'hallmark',
-    name: 'Hallmark',
-    category: 'Design System',
-    description: 'Enforces strict CSS tokens, obsidian contrast, focus states, and zero-slop UI standards.',
-    endpoint: 'f0undr-admin-obsidian',
-    enabled: true,
-    controls: ['Verify Tokens', 'Check Floor Rules', 'Export CSS'],
-  },
-  {
-    id: 'openseo',
-    name: 'OpenSEO',
-    category: 'Growth & Search',
-    description: 'Technical SEO audits, Google sitelinks structure, sitemap validation, and keyword clustering.',
-    endpoint: 'Skill · seo-audit',
-    enabled: true,
-    controls: ['Audit founderteam.site', 'Check Sitemap', 'Keyword Clusters'],
-  },
-  {
-    id: 'public-apis',
-    name: 'Public APIs',
-    category: 'Gateway',
-    description: 'OpenAI-compatible /v1/chat/completions, /v1/models, and exchange rate feeds.',
-    endpoint: 'f0undr Ai + open.er-api.com',
-    enabled: true,
-    controls: ['Inspect Endpoints', 'Manage API Keys', 'Rate Limit Rules'],
-  },
-  {
-    id: 'rea',
-    name: 'REA',
-    category: 'Binary & Web Analysis',
-    description: 'Reverse engineering and runtime inspection for APK builds (f0undr OS), Electron, and web bundles.',
-    endpoint: 'MCP · rea',
-    enabled: true,
-    controls: ['Inspect f0undr-OS APK', 'Analyze Web Bundle', 'Check Exposure'],
-  },
-  {
-    id: 'voice-studio',
-    name: 'Voice Studio',
-    category: 'Audio & Speech',
-    description: 'Local speech synthesis, transcription, and narration automation via VoiceStudio REST/MCP.',
-    endpoint: 'Skill · voicestudio',
-    enabled: true,
-    controls: ['Synthesize Announcement', 'Transcribe Audio', 'Voice Profiles'],
   },
 ]
