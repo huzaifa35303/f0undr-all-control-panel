@@ -191,7 +191,7 @@ export default function SiteAdminPanel({
             <div className="flex flex-col gap-3 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-semibold text-text-primary">
-                  Founder AI API keys
+                  f0undr AI API keys
                 </h2>
                 <p className="text-xs text-text-secondary">
                   Manages keys for /v1/chat/completions and /api/chat (verdant-1).
@@ -297,7 +297,7 @@ export default function SiteAdminPanel({
               Incoming project orders
             </h2>
             <p className="text-xs text-text-secondary">
-              Submissions from order.founderteam.site with multi-currency budgets.
+              Submissions from order.f0undrteam.site with multi-currency budgets.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -344,7 +344,7 @@ export default function SiteAdminPanel({
                             value: ord.contact.replace(/^discord:\s*/i, ''),
                             type: ord.contact.includes('@') ? 'email' : 'ip',
                             sites: ['all'],
-                            reason: `Blocked from Founder Order (${ord.id})`,
+                            reason: `Blocked from f0undr Order (${ord.id})`,
                             blockedBy: '1-Click',
                           })
                         }

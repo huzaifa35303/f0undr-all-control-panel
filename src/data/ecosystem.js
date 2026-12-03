@@ -1,9 +1,9 @@
 export const DEFAULT_PANELS = [
   {
     id: 'founderteam-main',
-    name: 'founderteam.site',
+    name: 'f0undrteam.site',
     subtitle: 'Main Website',
-    domain: 'https://founderteam.site',
+    domain: 'https://www.f0undrteam.site',
     localUrl: 'http://localhost:3000',
     stack: 'Next.js 14 · Tailwind',
     folder: 'Main Web',
@@ -13,10 +13,10 @@ export const DEFAULT_PANELS = [
   },
   {
     id: 'founder-ai',
-    name: 'Founder AI',
-    subtitle: 'ai.founderteam.site',
-    domain: 'https://ai.founderteam.site',
-    localUrl: 'http://localhost:3001',
+    name: 'f0undr AI',
+    subtitle: 'ai.f0undrteam.site',
+    domain: 'https://ai.f0undrteam.site',
+    localUrl: 'http://localhost:3002',
     stack: 'Node.js · Verdant-1',
     folder: 'f0undr Ai',
     type: 'ai',
@@ -25,9 +25,9 @@ export const DEFAULT_PANELS = [
   },
   {
     id: 'founder-order',
-    name: 'Founder Order',
-    subtitle: 'order.founderteam.site',
-    domain: 'https://order.founderteam.site',
+    name: 'f0undr Order',
+    subtitle: 'order.f0undrteam.site',
+    domain: 'https://order.f0undrteam.site',
     localUrl: 'http://localhost:5173',
     stack: 'Vite · React · Tailwind',
     folder: 'f0undr-order',
@@ -87,7 +87,7 @@ export const INITIAL_VISITOR_EVENTS = [
   {
     id: 'evt-1',
     siteId: 'founder-order',
-    siteName: 'order.founderteam.site',
+    siteName: 'order.f0undrteam.site',
     visitor: '182.185.xx.14',
     location: 'Lahore, PK',
     action: 'Submitted project inquiry (Websites & Web Platforms)',
@@ -98,7 +98,7 @@ export const INITIAL_VISITOR_EVENTS = [
   {
     id: 'evt-2',
     siteId: 'founder-ai',
-    siteName: 'Founder AI',
+    siteName: 'f0undr AI',
     visitor: '104.28.xx.91',
     location: 'London, UK',
     action: 'POST /v1/chat/completions (verdant-1)',
@@ -109,7 +109,7 @@ export const INITIAL_VISITOR_EVENTS = [
   {
     id: 'evt-3',
     siteId: 'founderteam-main',
-    siteName: 'founderteam.site',
+    siteName: 'f0undrteam.site',
     visitor: '172.58.xx.203',
     location: 'New York, US',
     action: 'Viewed /capabilities and opened Project Calculator',
@@ -120,7 +120,7 @@ export const INITIAL_VISITOR_EVENTS = [
   {
     id: 'evt-4',
     siteId: 'founder-ai',
-    siteName: 'Founder AI',
+    siteName: 'f0undr AI',
     visitor: '45.134.xx.77',
     location: 'Frankfurt, DE',
     action: 'Rate limit triggered (60 req/min window)',
@@ -131,7 +131,7 @@ export const INITIAL_VISITOR_EVENTS = [
   {
     id: 'evt-5',
     siteId: 'founderteam-main',
-    siteName: 'founderteam.site',
+    siteName: 'f0undrteam.site',
     visitor: 'Googlebot/2.1',
     location: 'Mountain View, US',
     action: 'Crawled /sitemap.xml and /work',

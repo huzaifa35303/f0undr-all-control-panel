@@ -39,8 +39,8 @@ export default function AddPanelModal({ isOpen, onClose, onAddPanel }) {
     onAddPanel({
       id: `${cleanSlug || 'panel'}-${Date.now()}`,
       name: name.trim(),
-      subtitle: subtitle.trim() || domain.trim() || `${cleanSlug}.founderteam.site`,
-      domain: domain.trim() || `https://${cleanSlug}.founderteam.site`,
+      subtitle: subtitle.trim() || domain.trim() || `${cleanSlug}.f0undrteam.site`,
+      domain: domain.trim() || `https://${cleanSlug}.f0undrteam.site`,
       localUrl: localUrl.trim() || 'http://localhost:4000',
       stack: stack.trim() || 'Web App',
       folder: cleanSlug || 'custom-site',
@@ -104,7 +104,7 @@ export default function AddPanelModal({ isOpen, onClose, onAddPanel }) {
               </label>
               <input
                 type="text"
-                placeholder="creator.founderteam.site"
+                placeholder="creator.f0undrteam.site"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
@@ -119,7 +119,7 @@ export default function AddPanelModal({ isOpen, onClose, onAddPanel }) {
               </label>
               <input
                 type="url"
-                placeholder="https://creator.founderteam.site"
+                placeholder="https://creator.f0undrteam.site"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
                 className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"

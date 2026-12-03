@@ -7,7 +7,7 @@ export default function BlockedLockout3D({
   ipAddress = '182.185.14.92',
   email = '',
   phone = '',
-  siteName = 'founderteam.site',
+  siteName = 'f0undrteam.site',
   reason = 'Access denied by f0undr Security Firewall',
 }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 })

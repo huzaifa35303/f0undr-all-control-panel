@@ -86,8 +86,8 @@ export default function BlocklistSection({
                 email: visibleRules.find((r) => r.type === 'email')?.value || '',
                 siteName:
                   currentSiteId
-                    ? panels.find((p) => p.id === currentSiteId)?.name || 'founderteam.site'
-                    : 'founderteam.site',
+                    ? panels.find((p) => p.id === currentSiteId)?.name || 'f0undrteam.site'
+                    : 'f0undrteam.site',
                 reason:
                   visibleRules[0]?.reason || 'Access denied by f0undr Security Firewall',
               })

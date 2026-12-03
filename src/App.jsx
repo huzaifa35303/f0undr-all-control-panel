@@ -12,7 +12,7 @@ import {
   INITIAL_VISITOR_EVENTS,
 } from './data/ecosystem.js'
 
-const STORAGE_KEY = 'f0undr_admin_panels_v1'
+const STORAGE_KEY = 'f0undr_admin_panels_v2'
 
 export default function App() {
   const [panels, setPanels] = useState(() => {
