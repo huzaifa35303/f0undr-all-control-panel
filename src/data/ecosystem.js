@@ -77,8 +77,8 @@ export const INITIAL_ACCOUNTS = [
   {
     id: 'acc-1',
     name: 'M. Huzaifa',
-    email: 'huzaifa.founder@gmail.com',
-    password: '@huzaifa.founder@gmail.com',
+    email: 'huzaifa.f0undr@gmail.com',
+    password: '@huzaifa.f0undr@',
     role: 'Owner',
     restrictions: ['Full Access'],
     suspended: false,

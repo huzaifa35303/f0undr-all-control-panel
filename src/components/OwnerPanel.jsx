@@ -119,7 +119,7 @@ export default function OwnerPanel({
                   Permanent Owner
                 </span>
               </div>
-              <div className="font-mono text-xs text-text-muted">huzaifa.founder@gmail.com</div>
+              <div className="font-mono text-xs text-text-muted">huzaifa.f0undr@gmail.com</div>
             </div>
             <span className="text-xs text-status-ok">Always active</span>
           </div>

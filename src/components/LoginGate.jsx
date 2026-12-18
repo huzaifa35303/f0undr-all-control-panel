@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { Lock, Mail, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 
-const OWNER_EMAIL = 'huzaifa.founder@gmail.com'
-const OWNER_PASS = '@huzaifa.founder@gmail.com'
+const OWNER_EMAIL = 'huzaifa.f0undr@gmail.com'
+const OWNER_PASS = '@huzaifa.f0undr@'
 
 export default function LoginGate({ controlUsers = [], onLogin }) {
   const [email, setEmail] = useState('')
@@ -62,7 +62,7 @@ export default function LoginGate({ controlUsers = [], onLogin }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="huzaifa.founder@gmail.com"
+                placeholder="huzaifa.f0undr@gmail.com"
                 className="w-full rounded-lg border border-border-strong bg-bg py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
               />
             </div>
