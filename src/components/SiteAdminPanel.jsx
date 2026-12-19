@@ -1,3 +1,4 @@
+import LiveFeed from './LiveFeed.jsx'
 import React, { useState } from 'react'
 import {
   ExternalLink,
@@ -39,6 +40,7 @@ const RESTRICTION_OPTIONS = [
 ]
 
 export default function SiteAdminPanel({
+  live,
   panel,
   panels,
   blocklist,
@@ -216,6 +218,8 @@ export default function SiteAdminPanel({
         </div>
       )}
 
+      {live && ['drive','accounts'].includes(panel.type) && <LiveFeed source={panel.type} />}
+      <p className="text-xs text-text-secondary">Workspace records below are maintained separately from connected services.</p>
       {panel.type === 'main' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <div className="rounded-xl border border-border-subtle bg-bg-card xl:col-span-2">
@@ -603,14 +607,14 @@ export default function SiteAdminPanel({
         </div>
       )}
 
-      {panel.type === 'accounts' && (
+      {!live && panel.type === 'accounts' && (
         <div className="rounded-xl border border-border-subtle bg-bg-card">
           <div className="border-b border-border-subtle px-5 py-4">
             <h2 className="text-base font-semibold text-text-primary">
-              f0undr Accounts &amp; Restrictions
+              Local accounts &amp; restriction notes
             </h2>
             <p className="text-xs text-text-secondary">
-              Create accounts with name, email, password, and apply per-user restrictions.
+              These records do not change access on connected sites.
             </p>
           </div>
 

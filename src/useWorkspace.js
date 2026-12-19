@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 
-async function request(action, fields = {}) {
+export async function request(action, fields = {}, signal) {
   const response = await fetch('/api/admin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Admin': '1' },
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(45000)]) : AbortSignal.timeout(45000),
     body: JSON.stringify({ action, ...fields })
   })
-  const result = await response.json()
-  if (!response.ok) throw Object.assign(new Error(result.error), { status: response.status })
+  if (response.status === 401 && ['feed','remote'].includes(action) && !signal?.aborted) {
+    window.dispatchEvent(new Event('admin-expired'))
+  }
+  const result = await response.json().catch(() => null)
+  if (!response.ok || !result || typeof result !== 'object') {
+    throw Object.assign(new Error(result?.error || 'Invalid server response. Reload and retry.'), { status: response.status })
+  }
   return result
 }
 
@@ -16,32 +22,69 @@ export default function useWorkspace() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(null)
+  const queue = useRef(Promise.resolve())
+  const latest = useRef(null)
+  const generation = useRef(0)
+
+  function publish(value) {
+    latest.current = value
+    setWorkspace(value)
+  }
+
+  function expire() {
+    generation.current++
+    publish(null)
+  }
 
   useEffect(() => {
-    let active = true
-    request('read').then(result => {
-      if (active) setWorkspace(result)
+    const controller = new AbortController()
+    const expired = () => {
+      expire()
+      setError('Session expired. Sign in again.')
+    }
+    window.addEventListener('admin-expired', expired)
+    request('read', {}, controller.signal).then(result => {
+      if (!controller.signal.aborted) publish(result)
     }).catch(err => {
-      if (active) {
-        setWorkspace(null)
-        if (err.status !== 401) setError(err.message)
-      }
+      if (controller.signal.aborted) return
+      publish(null)
+      if (err.status !== 401) setError(err.message)
     })
-    return () => { active = false }
+    return () => {
+      controller.abort()
+      window.removeEventListener('admin-expired', expired)
+    }
   }, [])
 
-  async function execute(action, fields) {
+  function execute(action, fields) {
+    const id = generation.current
     setBusy(true)
     setError('')
-    try {
+    const task = queue.current.then(async () => {
+      if (id !== generation.current) return
+      if (action === 'save') {
+        const current = latest.current
+        if (!current) return
+        const changes = {}
+        for (const [key, updates] of Object.entries(fields)) {
+          changes[key] = updates.reduce((rows, update) =>
+            typeof update === 'function' ? update(rows) : update, current.data[key])
+        }
+        fields = { changes, revision: current.revision }
+      }
       const result = await request(action, fields)
-      setWorkspace(action === 'logout' ? null : result)
-    } catch (err) {
-      if (err.status === 401) setWorkspace(null)
+      if (id !== generation.current) return
+      if (action === 'logout') expire()
+      else publish(result)
+    }).catch(err => {
+      if (id !== generation.current) return
+      if (err.status === 401) expire()
       setError(err.message)
-    } finally {
-      setBusy(false)
-    }
+    }).finally(() => {
+      if (queue.current === task) setBusy(false)
+    })
+    queue.current = task
+    return task
   }
 
   function setter(key) {
@@ -52,11 +95,11 @@ export default function useWorkspace() {
         queueMicrotask(() => {
           const changes = pending.current
           pending.current = null
-          execute('save', { revision: workspace.revision, changes })
+          execute('save', changes)
         })
       }
-      const prev = pending.current[key] || workspace.data[key]
-      pending.current[key] = typeof update === 'function' ? update(prev) : update
+      pending.current[key] ??= []
+      pending.current[key].push(update)
     }
   }
 

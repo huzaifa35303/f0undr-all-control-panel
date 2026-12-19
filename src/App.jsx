@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Menu, Plus, LogOut } from 'lucide-react'
 import Sidebar from './components/Sidebar.jsx'
 import OverviewPanel from './components/OverviewPanel.jsx'
@@ -8,7 +8,7 @@ import OwnerPanel from './components/OwnerPanel.jsx'
 import LoginGate from './components/LoginGate.jsx'
 import AddPanelModal from './components/AddPanelModal.jsx'
 import BlockedLockout3D from './components/BlockedLockout3D.jsx'
-import useWorkspace from './useWorkspace.js'
+import useWorkspace, { request } from './useWorkspace.js'
 
 export default function App() {
   const { workspace, setter, execute, busy, error, setError } = useWorkspace()
@@ -22,31 +22,53 @@ export default function App() {
   const currentUser = workspace?.user
   const live = apiTarget === 'live'
 
+  const requests = useRef(new Map())
+  const canManageRules = workspace?.keys.includes('blocklist')
+
   async function remote(path, payload) {
-    const response = await fetch('/api/admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Admin': '1' },
-      body: JSON.stringify({ action: 'remote', path, payload })
-    })
-    const result = await response.json()
-    if (!response.ok) throw Error(result.error)
-    return result.items
+    const key = path.split('/')[0]
+    const active = requests.current
+    const previous = active.get(key)
+    if (previous?.writing) throw Error('Wait for the firewall update to finish.')
+    previous?.controller.abort()
+    const controller = new AbortController()
+    active.set(key, { controller, writing: Boolean(payload) })
+    try {
+      const result = await request('remote', { path, payload }, controller.signal)
+      controller.signal.throwIfAborted()
+      if (!Array.isArray(result.items)) throw Error('Invalid website response.')
+      return result.items
+    } finally {
+      if (active.get(key)?.controller === controller) active.delete(key)
+    }
   }
 
   function loadRemoteData() {
-    if (!live) return setError('Switch to Live to refresh subscribers.')
+    if (!live || !canManageRules) return
     setError('')
-    remote('blocklist').then(setLiveRules).catch(err => setError(err.message))
-    remote('subscribers').then(setSubscribers).catch(err => setError(err.message))
+    const report = err => {
+      if (err.name !== 'AbortError') setError(err.message)
+    }
+    remote('blocklist').then(setLiveRules).catch(report)
+    remote('subscribers').then(setSubscribers).catch(report)
   }
 
   useEffect(() => {
-    if (live && currentUser) loadRemoteData()
-    else {
-      setLiveRules([])
-      setSubscribers([])
+    setLiveRules([])
+    setSubscribers([])
+    if (!currentUser) {
+      setApiTarget('local')
+      setActiveView('overview')
+      setMobileOpen(false)
+      setLockoutPreview(null)
+      setIsAddModalOpen(false)
     }
-  }, [live, currentUser?.email])
+    if (live && canManageRules) loadRemoteData()
+    return () => {
+      for (const { controller } of requests.current.values()) controller.abort()
+      requests.current.clear()
+    }
+  }, [live, currentUser?.email, canManageRules])
 
   function handleLogout() {
     setActiveView('overview')
@@ -145,7 +167,7 @@ export default function App() {
       try {
         setLiveRules(await remote('blocklist/block', entry))
       } catch (err) {
-        return setError(err.message)
+        return err.name === 'AbortError' ? undefined : setError(err.message)
       }
     } else {
       setBlocklist(prev => [{ ...entry, id: crypto.randomUUID(), createdAt: new Date().toISOString() }, ...prev])
@@ -171,7 +193,7 @@ export default function App() {
     try {
       setLiveRules(await remote('blocklist/unblock', { id }))
     } catch (err) {
-      setError(err.message)
+      if (err.name !== 'AbortError') setError(err.message)
     }
   }
 
@@ -277,7 +299,7 @@ export default function App() {
           )}
 
           {activeView === 'seo' && (
-            <SeoRankingPanel
+            <SeoRankingPanel live={live}
               panels={panels}
               keywords={seoKeywords}
               onAddKeyword={(kw) => setSeoKeywords((prev) => [kw, ...prev])}
@@ -307,13 +329,13 @@ export default function App() {
           )}
 
           {activePanel && (
-            <SiteAdminPanel
+            <SiteAdminPanel live={live}
               key={activePanel.id}
               panel={activePanel}
               onSaveSettings={patch => setPanels(rows => rows.map(row => row.id === activePanel.id ? { ...row, ...patch } : row))}
               panels={panels}
               blocklist={blocklist}
-              subscribers={subscribers}
+              subscribers={live ? subscribers : []}
               teamMembers={teamMembers}
               onAddMember={(m) => setTeamMembers((prev) => [...prev, m])}
               onUpdateMember={(id, patch) =>

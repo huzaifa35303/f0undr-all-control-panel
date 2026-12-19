@@ -1,3 +1,4 @@
+import { getFeed } from '../server/feeds.js'
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { DEFAULT_PANELS } from '../src/data/ecosystem.js'
@@ -109,6 +110,15 @@ export default async function handler(req,res) {
     const user = session && find(session.email)
     if (!user || session.stamp !== digest(user.hash)) return reply(401,'Sign in again.')
     const keys = allowed[user.role]
+    if (body.action === 'feed') {
+      const seo = body.source === 'search'
+      if (!keys.includes(seo ? 'seoKeywords' : 'accounts')) return reply(403,'Permission denied')
+      try {
+        return reply(200, await getFeed(body))
+      } catch {
+        return reply(503, seo ? 'Search Console unavailable. Check Google credentials and property access.' : 'Directory unavailable. Check the service URL and read key.')
+      }
+    }
     if (body.action === 'remote') {
       const { path, payload } = body
       if (!keys.includes('blocklist') || !['blocklist','subscribers','blocklist/block','blocklist/unblock'].includes(path)) return reply(403,'Permission denied')

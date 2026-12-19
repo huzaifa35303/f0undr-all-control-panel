@@ -1,7 +1,9 @@
+import LiveFeed from './LiveFeed.jsx'
 import React, { useState } from 'react'
 import { Plus, Trash2, Globe, Search } from 'lucide-react'
 
 export default function SeoRankingPanel({
+  live,
   panels,
   keywords,
   onAddKeyword,
@@ -12,6 +14,8 @@ export default function SeoRankingPanel({
   const [keyword, setKeyword] = useState('')
   const [targetUrl, setTargetUrl] = useState('/')
   const [intent, setIntent] = useState('Brand')
+
+  if (live) return <LiveFeed source="search" />
 
   function handleAdd(e) {
     e.preventDefault()
