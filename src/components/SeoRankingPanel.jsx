@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { TrendingUp, Plus, Trash2, Globe, Search } from 'lucide-react'
+import { Plus, Trash2, Globe, Search } from 'lucide-react'
 
 export default function SeoRankingPanel({
   panels,
@@ -11,7 +11,6 @@ export default function SeoRankingPanel({
   const [site, setSite] = useState('f0undrteam.site')
   const [keyword, setKeyword] = useState('')
   const [targetUrl, setTargetUrl] = useState('/')
-  const [rank, setRank] = useState('#1')
   const [intent, setIntent] = useState('Brand')
 
   function handleAdd(e) {
@@ -22,7 +21,7 @@ export default function SeoRankingPanel({
       site,
       keyword: keyword.trim(),
       targetUrl: targetUrl.trim() || '/',
-      rank: rank.trim() || '#1',
+      rank: 'Unverified',
       intent,
     })
     setKeyword('')
@@ -32,10 +31,10 @@ export default function SeoRankingPanel({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-          Google &amp; Browser Ranking
+          Keyword rankings
         </h1>
         <p className="mt-1 text-sm text-text-secondary">
-          Track target keywords people search on Google and browsers, ranking positions, and website SEO overview.
+          Enter rankings manually after checking search results.
         </p>
       </div>
 
@@ -59,7 +58,7 @@ export default function SeoRankingPanel({
               </div>
               <div className="mt-2 text-xs text-text-muted">{p.domain}</div>
               <div className="mt-3 text-xs text-text-secondary">
-                {siteKeywords.length} tracked keywords · Sitemap &amp; Robots active
+                {siteKeywords.length} tracked keywords
               </div>
             </div>
           )
@@ -72,7 +71,7 @@ export default function SeoRankingPanel({
             Search keywords &amp; ranking targets
           </h2>
           <p className="text-xs text-text-secondary">
-            Manage keywords visitors search on Google, Bing, and browsers to reach #1.
+            New keywords start as unverified.
           </p>
         </div>
 
@@ -149,6 +148,7 @@ export default function SeoRankingPanel({
                       onChange={(e) => onUpdateRank(item.id, e.target.value)}
                       className="rounded-md border border-border-strong bg-bg px-2 py-1 font-mono text-xs text-status-ok focus:border-accent focus:outline-none"
                     >
+                      <option value="Unverified">Unverified</option>
                       <option value="#1">#1</option>
                       <option value="#2">#2</option>
                       <option value="#3">#3</option>

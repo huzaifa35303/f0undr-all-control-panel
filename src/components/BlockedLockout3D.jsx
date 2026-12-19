@@ -4,7 +4,7 @@ import { ShieldAlert, X, Lock, Globe } from 'lucide-react'
 export default function BlockedLockout3D({
   isOpen,
   onClose,
-  ipAddress = '182.185.14.92',
+  ipAddress = '192.0.2.1',
   email = '',
   phone = '',
   siteName = 'f0undrteam.site',
@@ -29,10 +29,8 @@ export default function BlockedLockout3D({
       aria-modal="true"
       aria-label="3D Blocked Screen Preview"
     >
-      {/* 3D Animated Perspective Grid Floor */}
       <div className="lockout-grid-bg pointer-events-none" aria-hidden="true" />
 
-      {/* Top Admin Preview Bar */}
       <div className="relative z-20 mb-8 flex w-full max-w-3xl items-center justify-between rounded-full border border-status-err/30 bg-[#0d1018]/90 px-4 py-2 text-xs">
         <div className="flex items-center gap-2 text-status-err">
           <Lock className="h-3.5 w-3.5" />
@@ -48,7 +46,6 @@ export default function BlockedLockout3D({
         </button>
       </div>
 
-      {/* 3D Scene Stage */}
       <div
         className="relative z-10 flex w-full max-w-xl flex-col items-center text-center"
         style={{ perspective: '1100px' }}
@@ -60,7 +57,6 @@ export default function BlockedLockout3D({
             transformStyle: 'preserve-3d',
           }}
         >
-          {/* Floating 3D Rotating Shield Cube */}
           <div
             className="mx-auto mb-6 flex h-24 w-24 items-center justify-center"
             style={{ transform: 'translateZ(48px)', transformStyle: 'preserve-3d' }}
@@ -93,7 +89,6 @@ export default function BlockedLockout3D({
             {reason}
           </p>
 
-          {/* Down IP Address & Blocked Identity Readout */}
           <div
             className="mt-8 space-y-2.5 rounded-xl border border-status-err/30 bg-[#07080d] p-4 text-left"
             style={{ transform: 'translateZ(30px)' }}

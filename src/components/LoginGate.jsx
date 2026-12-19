@@ -1,40 +1,13 @@
 import React, { useState } from 'react'
 import { Lock, Mail, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 
-const OWNER_EMAIL = 'huzaifa.f0undr@gmail.com'
-const OWNER_PASS = '@huzaifa.f0undr@'
-
-export default function LoginGate({ controlUsers = [], onLogin }) {
+export default function LoginGate({ error, onLogin }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
-  const [error, setError] = useState('')
-
   function handleSubmit(e) {
     e.preventDefault()
-    const normalizedEmail = email.trim().toLowerCase()
-
-    if (normalizedEmail === OWNER_EMAIL && password === OWNER_PASS) {
-      setError('')
-      onLogin({ email: OWNER_EMAIL, name: 'M. Huzaifa', role: 'Owner' })
-      return
-    }
-
-    const matchedUser = controlUsers.find(
-      (u) => u.active !== false && u.email.toLowerCase() === normalizedEmail && u.password === password
-    )
-
-    if (matchedUser) {
-      setError('')
-      onLogin({
-        email: matchedUser.email,
-        name: matchedUser.name,
-        role: matchedUser.role || 'Admin',
-      })
-      return
-    }
-
-    setError('Invalid email or password.')
+    onLogin({ email, password })
   }
 
   return (
@@ -62,7 +35,7 @@ export default function LoginGate({ controlUsers = [], onLogin }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="huzaifa.f0undr@gmail.com"
+                placeholder="admin@example.com"
                 className="w-full rounded-lg border border-border-strong bg-bg py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
               />
             </div>
@@ -104,12 +77,12 @@ export default function LoginGate({ controlUsers = [], onLogin }) {
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-bg hover:opacity-90 transition-control"
           >
             <ShieldCheck className="h-4 w-4" />
-            Sign in to Control Panel
+            Sign in
           </button>
         </form>
 
         <p className="mt-5 text-center text-xs text-text-muted">
-          Session stays active for 30 days before requiring re-authentication.
+          Sessions expire after 12 hours.
         </p>
       </div>
     </div>

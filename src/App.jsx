@@ -8,133 +8,69 @@ import OwnerPanel from './components/OwnerPanel.jsx'
 import LoginGate from './components/LoginGate.jsx'
 import AddPanelModal from './components/AddPanelModal.jsx'
 import BlockedLockout3D from './components/BlockedLockout3D.jsx'
-import {
-  DEFAULT_PANELS,
-  INITIAL_TEAM_MEMBERS,
-  INITIAL_DRIVE_FILES,
-  INITIAL_ACCOUNTS,
-  INITIAL_SEO_KEYWORDS,
-  INITIAL_AI_KEYS,
-  INITIAL_ORDERS,
-  INITIAL_VISITOR_EVENTS,
-} from './data/ecosystem.js'
-
-const STORAGE_KEY = 'f0undr_admin_panels_v2'
-const AUTH_STORAGE_KEY = 'f0undr_admin_auth_v1'
-const CONTROL_USERS_KEY = 'f0undr_control_users_v1'
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 days (1 month)
-
-function loadValidSession() {
-  try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (!parsed?.expiresAt || Date.now() > parsed.expiresAt) {
-      localStorage.removeItem(AUTH_STORAGE_KEY)
-      return null
-    }
-    return parsed.user || null
-  } catch {
-    return null
-  }
-}
+import useWorkspace from './useWorkspace.js'
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState(loadValidSession)
-  const [controlUsers, setControlUsers] = useState(() => {
-    try {
-      const saved = localStorage.getItem(CONTROL_USERS_KEY)
-      return saved ? JSON.parse(saved) : []
-    } catch {
-      return []
-    }
-  })
-
-  const [panels, setPanels] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      return saved ? JSON.parse(saved) : DEFAULT_PANELS
-    } catch {
-      return DEFAULT_PANELS
-    }
-  })
-
+  const { workspace, setter, execute, busy, error, setError } = useWorkspace()
   const [activeView, setActiveView] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
-
-  const [teamMembers, setTeamMembers] = useState(INITIAL_TEAM_MEMBERS)
-  const [driveFiles, setDriveFiles] = useState(INITIAL_DRIVE_FILES)
-  const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS)
-  const [seoKeywords, setSeoKeywords] = useState(INITIAL_SEO_KEYWORDS)
-
-  const [aiKeys, setAiKeys] = useState(INITIAL_AI_KEYS)
-  const [orders, setOrders] = useState(INITIAL_ORDERS)
-  const [events, setEvents] = useState(INITIAL_VISITOR_EVENTS)
-  const [blocklist, setBlocklist] = useState([])
-  const [subscribers, setSubscribers] = useState([])
   const [lockoutPreview, setLockoutPreview] = useState(null)
-  const [apiTarget, setApiTarget] = useState('live')
+  const [subscribers, setSubscribers] = useState([])
+  const [liveRules, setLiveRules] = useState([])
+  const [apiTarget, setApiTarget] = useState('local')
+  const currentUser = workspace?.user
+  const live = apiTarget === 'live'
 
-  const apiBase = apiTarget === 'live' ? 'https://www.f0undrteam.site' : ''
+  async function remote(path, payload) {
+    const response = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin': '1' },
+      body: JSON.stringify({ action: 'remote', path, payload })
+    })
+    const result = await response.json()
+    if (!response.ok) throw Error(result.error)
+    return result.items
+  }
 
   function loadRemoteData() {
-    fetch(`${apiBase}/api/blocklist`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.ok && Array.isArray(data.items)) {
-          setBlocklist(data.items)
-        }
-      })
-      .catch(() => {})
-
-    fetch(`${apiBase}/api/subscribers`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.ok && Array.isArray(data.items)) {
-          setSubscribers(data.items)
-        }
-      })
-      .catch(() => {})
+    if (!live) return setError('Switch to Live to refresh subscribers.')
+    setError('')
+    remote('blocklist').then(setLiveRules).catch(err => setError(err.message))
+    remote('subscribers').then(setSubscribers).catch(err => setError(err.message))
   }
 
   useEffect(() => {
-    if (currentUser) {
-      loadRemoteData()
+    if (live && currentUser) loadRemoteData()
+    else {
+      setLiveRules([])
+      setSubscribers([])
     }
-  }, [apiBase, currentUser])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(panels))
-    } catch {}
-  }, [panels])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(CONTROL_USERS_KEY, JSON.stringify(controlUsers))
-    } catch {}
-  }, [controlUsers])
-
-  function handleLogin(user) {
-    setCurrentUser(user)
-    try {
-      localStorage.setItem(
-        AUTH_STORAGE_KEY,
-        JSON.stringify({ user, expiresAt: Date.now() + SESSION_TTL_MS })
-      )
-    } catch {}
-  }
+  }, [live, currentUser?.email])
 
   function handleLogout() {
-    setCurrentUser(null)
-    localStorage.removeItem(AUTH_STORAGE_KEY)
+    setActiveView('overview')
+    setApiTarget('local')
+    setLockoutPreview(null)
+    setIsAddModalOpen(false)
+    execute('logout')
   }
 
-  if (!currentUser) {
-    return <LoginGate controlUsers={controlUsers} onLogin={handleLogin} />
-  }
+  if (workspace === undefined || busy && !workspace) return <p role="status">Loading…</p>
+  if (!workspace) return <LoginGate error={error} onLogin={fields => execute('login', fields)} />
 
+  const { controlUsers, panels, teamMembers, driveFiles, accounts, seoKeywords, aiKeys, orders, events } = workspace.data
+  const blocklist = live ? liveRules : workspace.data.blocklist
+  const setControlUsers = setter('controlUsers')
+  const setPanels = setter('panels')
+  const setTeamMembers = setter('teamMembers')
+  const setDriveFiles = setter('driveFiles')
+  const setAccounts = setter('accounts')
+  const setSeoKeywords = setter('seoKeywords')
+  const setAiKeys = setter('aiKeys')
+  const setOrders = setter('orders')
+  const setEvents = setter('events')
+  const setBlocklist = setter('blocklist')
   const activePanel = panels.find((p) => p.id === activeView) || null
 
   function handleAddPanel(newPanel) {
@@ -150,7 +86,7 @@ export default function App() {
         action: `Registered new website panel (${newPanel.subtitle})`,
         path: '/admin/panels',
         category: 'Visit',
-        timestamp: 'Just now',
+        timestamp: new Date().toISOString(),
       },
       ...prev,
     ])
@@ -180,8 +116,7 @@ export default function App() {
   }
 
   function handleCreateAiKey(label) {
-    const suffix = Math.random().toString(16).slice(2, 6)
-    const prefix = `f0_live_${Math.random().toString(16).slice(2, 6)}...${suffix}`
+    const prefix = 'Reference ' + crypto.randomUUID().slice(0, 12)
     setAiKeys((prev) => [
       {
         id: `key-${Date.now()}`,
@@ -203,34 +138,18 @@ export default function App() {
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)))
   }
 
-  function handleRecordEvent(evt) {
-    setEvents((prev) => [evt, ...prev])
-  }
-
-  async function handleBlockEntity({ value, type, sites, reason, blockedBy }) {
-    try {
-      const res = await fetch(`${apiBase}/api/blocklist/block`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value, type, sites, reason, blockedBy }),
-      })
-      const data = await res.json()
-      if (data?.ok && Array.isArray(data.items)) {
-        setBlocklist(data.items)
+  async function handleBlockEntity({ value, type, sites, reason }) {
+    if (!workspace.keys.includes('blocklist')) return setError('Permission denied')
+    const entry = { value, type, sites, reason, blockedBy: currentUser.email }
+    if (live) {
+      try {
+        setLiveRules(await remote('blocklist/block', entry))
+      } catch (err) {
+        return setError(err.message)
       }
-    } catch {
-      const entry = {
-        id: `blk-${Date.now()}`,
-        type: type || (value.includes('@') ? 'email' : 'ip'),
-        value,
-        sites: sites || ['all'],
-        reason: reason || 'Blocked by administrator',
-        blockedBy: blockedBy || 'Admin',
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
-      }
-      setBlocklist((prev) => [entry, ...prev])
+    } else {
+      setBlocklist(prev => [{ ...entry, id: crypto.randomUUID(), createdAt: new Date().toISOString() }, ...prev])
     }
-
     setEvents((prev) => [
       {
         id: `evt-${Date.now()}`,
@@ -241,41 +160,34 @@ export default function App() {
         action: `Blocked ${value} (${reason || 'Manual block'})`,
         path: '/api/blocklist/block',
         category: 'Alert',
-        timestamp: 'Just now',
+        timestamp: new Date().toISOString(),
       },
       ...prev,
     ])
   }
 
   async function handleUnblockEntity(id) {
+    if (!live) return setBlocklist(prev => prev.filter(item => item.id !== id))
     try {
-      const res = await fetch(`${apiBase}/api/blocklist/unblock`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
-      })
-      const data = await res.json()
-      if (data?.ok && Array.isArray(data.items)) {
-        setBlocklist(data.items)
-        return
-      }
-    } catch {}
-    setBlocklist((prev) => prev.filter((item) => item.id !== id))
+      setLiveRules(await remote('blocklist/unblock', { id }))
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   return (
-    <div className="flex min-h-screen bg-bg text-text-primary">
+    <div inert={busy ? '' : undefined} className="flex min-h-screen bg-bg text-text-primary">
       <Sidebar
+        owner={currentUser.role === 'Owner'}
         panels={panels}
         activeView={activeView}
         onSelectView={setActiveView}
-        onOpenAddPanel={() => setIsAddModalOpen(true)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border-subtle bg-bg/90 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-bg/90 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -287,19 +199,19 @@ export default function App() {
             </button>
             <div className="text-sm font-medium text-text-secondary">
               {activeView === 'overview'
-                ? 'Overview & Live Users'
+                ? 'Overview'
                 : activeView === 'seo'
-                ? 'Ranking & Keywords'
+                ? 'Keywords'
                 : activeView === 'owner'
-                ? 'Owner Panel'
+                ? 'Team access'
                 : activePanel
                 ? `${activePanel.name} Admin`
                 : 'Control Panel'}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="inline-flex rounded-lg border border-border-strong bg-bg-card p-0.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="Firewall and subscriber source" title="Firewall and subscriber source" className="inline-flex rounded-lg border border-border-strong bg-bg-card p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setApiTarget('live')}
@@ -324,14 +236,14 @@ export default function App() {
               </button>
             </div>
 
-            <button
+            {workspace.keys.includes('panels') && <button
               type="button"
               onClick={() => setIsAddModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-accent/50 hover:text-accent transition-control"
             >
               <Plus className="h-3.5 w-3.5" />
               Add panel
-            </button>
+            </button>}
 
             <button
               type="button"
@@ -346,18 +258,18 @@ export default function App() {
         </header>
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {error && <div role="alert" className="mb-4 text-status-err">{error}</div>}
+          {busy && <p role="status">Saving…</p>}
           {activeView === 'overview' && (
             <OverviewPanel
               panels={panels}
               events={events}
               blocklist={blocklist}
-              subscribers={subscribers}
-              onRefreshSubscribers={loadRemoteData}
+              subscribers={live ? subscribers : []}
+              onRefreshSubscribers={live && workspace.keys.includes('blocklist') ? loadRemoteData : undefined}
               onClearLogs={() => handleClearLogs(null)}
               onRemoveEvent={handleRemoveEvent}
               onSelectPanel={setActiveView}
-              onOpenAddPanel={() => setIsAddModalOpen(true)}
-              onRecordEvent={handleRecordEvent}
               onBlockEntity={handleBlockEntity}
               onUnblockEntity={handleUnblockEntity}
               onPreviewLockout={setLockoutPreview}
@@ -378,7 +290,7 @@ export default function App() {
             />
           )}
 
-          {activeView === 'owner' && (
+          {activeView === 'owner' && currentUser.role === 'Owner' && (
             <OwnerPanel
               currentUser={currentUser}
               controlUsers={controlUsers}
@@ -396,7 +308,9 @@ export default function App() {
 
           {activePanel && (
             <SiteAdminPanel
+              key={activePanel.id}
               panel={activePanel}
+              onSaveSettings={patch => setPanels(rows => rows.map(row => row.id === activePanel.id ? { ...row, ...patch } : row))}
               panels={panels}
               blocklist={blocklist}
               subscribers={subscribers}

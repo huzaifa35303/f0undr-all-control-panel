@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ShieldBan, Eye, Trash2, Terminal, Globe, Mail, Wifi, Phone } from 'lucide-react'
+import { ShieldBan, Eye, Trash2, Globe, Mail, Wifi, Phone } from 'lucide-react'
 
 export default function BlocklistSection({
   panels,
@@ -12,7 +12,6 @@ export default function BlocklistSection({
   const [value, setValue] = useState('')
   const [reason, setReason] = useState('')
   const [scopeAll, setScopeAll] = useState(currentSiteId === null)
-  const [showApiDocs, setShowApiDocs] = useState(false)
 
   const visibleRules = currentSiteId
     ? blocklist.filter(
@@ -65,24 +64,16 @@ export default function BlocklistSection({
             IP, Email &amp; Phone Firewall
           </h2>
           <p className="text-xs text-text-secondary">
-            Blocked visitors see the 3D &ldquo;You are blocked&rdquo; screen with their IP, email, or phone.
+            Local rules are stored here. Website enforcement requires a connected service.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowApiDocs((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-bg px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary transition-control"
-          >
-            <Terminal className="h-3.5 w-3.5 text-accent" />
-            {showApiDocs ? 'Hide API' : 'Block via API'}
-          </button>
-          <button
-            type="button"
             onClick={() =>
               onPreviewLockout({
-                ipAddress: visibleRules.find((r) => r.type === 'ip')?.value || '182.185.14.92',
+                ipAddress: visibleRules.find((r) => r.type === 'ip')?.value || '192.0.2.1',
                 email: visibleRules.find((r) => r.type === 'email')?.value || '',
                 siteName:
                   currentSiteId
@@ -100,22 +91,6 @@ export default function BlocklistSection({
         </div>
       </div>
 
-      {showApiDocs && (
-        <div className="border-b border-border-subtle bg-bg p-5 text-xs">
-          <div className="mb-2 font-medium text-text-primary">
-            REST API for automated IP &amp; email blocking
-          </div>
-          <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-subtle p-3 font-mono text-text-secondary">
-{`# Block IP or Email across all websites (or pass ["founder-ai", "founder-order"])
-curl -X POST http://localhost:5175/api/blocklist/block \\
-  -H "Content-Type: application/json" \\
-  -d '{"value":"182.185.14.92","sites":["all"],"reason":"API abuse"}'
-
-# Check if a visitor IP or email is blocked on a site
-curl "http://localhost:5175/api/blocklist/check?ip=182.185.14.92&site=founderteam-main"`}
-          </pre>
-        </div>
-      )}
 
       <form
         onSubmit={handleAdd}
@@ -202,7 +177,7 @@ curl "http://localhost:5175/api/blocklist/check?ip=182.185.14.92&site=foundertea
                   type="button"
                   onClick={() =>
                     onPreviewLockout({
-                      ipAddress: rule.type === 'ip' ? rule.value : '182.185.14.92',
+                      ipAddress: rule.type === 'ip' ? rule.value : '192.0.2.1',
                       email: rule.type === 'email' ? rule.value : '',
                       phone: rule.type === 'phone' ? rule.value : '',
                       siteName: formatSiteLabels(rule.sites),

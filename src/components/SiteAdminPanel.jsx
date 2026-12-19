@@ -8,16 +8,11 @@ import {
   Trash2,
   CheckCircle2,
   AlertTriangle,
-  Globe,
-  ShoppingBag,
-  Bot,
-  HardDrive,
-  UserCog,
-  Layers,
   ShieldBan,
   Users,
   Cpu,
 } from 'lucide-react'
+import { getPanelIcon } from './panelIcons.js'
 import BlocklistSection from './BlocklistSection.jsx'
 
 function OrderStatusSelect({ value, onChange }) {
@@ -60,6 +55,7 @@ export default function SiteAdminPanel({
   onAddAccount,
   onToggleAccountRestriction,
   onDeleteAccount,
+  onSaveSettings,
   onToggleMaintenance,
   onDeletePanel,
   aiKeys,
@@ -77,24 +73,20 @@ export default function SiteAdminPanel({
   const [healthStatus, setHealthStatus] = useState(null)
   const [probing, setProbing] = useState(false)
   const [newKeyLabel, setNewKeyLabel] = useState('')
-  const [rateLimit, setRateLimit] = useState(60)
+  const [rateLimit, setRateLimit] = useState(panel.rateLimit ?? 60)
 
-  // Main Web content & member form
   const [heroHeadline, setHeroHeadline] = useState(
-    'We engineer software, build games, and forge AI agents.'
+    panel.heroHeadline ?? ''
   )
   const [memberName, setMemberName] = useState('')
   const [memberRole, setMemberRole] = useState('')
 
-  // f0undr AI ID & Model controls
-  const [aiId, setAiId] = useState('f0undr-ai-core')
-  const [aiModel, setAiModel] = useState('verdant-1')
+  const [aiId, setAiId] = useState(panel.aiId ?? '')
+  const [aiModel, setAiModel] = useState(panel.aiModel ?? 'verdant-1')
 
-  // f0undr Drive form
   const [fileName, setFileName] = useState('')
   const [fileAccess, setFileAccess] = useState('Accounts Only')
 
-  // f0undr Accounts form
   const [accName, setAccName] = useState('')
   const [accEmail, setAccEmail] = useState('')
   const [accPass, setAccPass] = useState('')
@@ -132,18 +124,7 @@ export default function SiteAdminPanel({
     setNewKeyLabel('')
   }
 
-  const HeaderIcon =
-    panel.type === 'ai'
-      ? Bot
-      : panel.type === 'order'
-      ? ShoppingBag
-      : panel.type === 'main'
-      ? Globe
-      : panel.type === 'drive'
-      ? HardDrive
-      : panel.type === 'accounts'
-      ? UserCog
-      : Layers
+  const HeaderIcon = getPanelIcon(panel.type)
 
   return (
     <div className="space-y-6">
@@ -332,6 +313,7 @@ export default function SiteAdminPanel({
                 onChange={(e) => setHeroHeadline(e.target.value)}
                 className="w-full rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none"
               />
+              <button type="button" className="mt-3 text-sm text-accent" onClick={() => onSaveSettings({ heroHeadline })}>Save to dashboard</button>
             </div>
           </div>
         </div>
@@ -343,10 +325,10 @@ export default function SiteAdminPanel({
             <div className="flex flex-col gap-3 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-semibold text-text-primary">
-                  f0undr AI API keys
+                  AI key references
                 </h2>
                 <p className="text-xs text-text-secondary">
-                  Manages keys for /v1/chat/completions and /api/chat.
+                  Tracks references only. Issue credentials in the AI service.
                 </p>
               </div>
               <form onSubmit={handleAddKey} className="flex items-center gap-2">
@@ -362,7 +344,7 @@ export default function SiteAdminPanel({
                   className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg hover:opacity-90"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Generate
+                  Add reference
                 </button>
               </form>
             </div>
@@ -454,6 +436,7 @@ export default function SiteAdminPanel({
                 onChange={(e) => setRateLimit(Number(e.target.value))}
                 className="w-full accent-[var(--color-accent)]"
               />
+              <button type="button" className="mt-3 text-sm text-accent" onClick={() => onSaveSettings({ rateLimit, aiId, aiModel })}>Save to dashboard</button>
             </div>
           </div>
         </div>
@@ -666,7 +649,7 @@ export default function SiteAdminPanel({
               className="rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
             />
             <input
-              type="text"
+              type="password" minLength={12} maxLength={256}
               required
               value={accPass}
               onChange={(e) => setAccPass(e.target.value)}
@@ -703,7 +686,7 @@ export default function SiteAdminPanel({
                       </span>
                     </div>
                     <div className="font-mono text-xs text-text-muted">
-                      {acc.email} · pass: {acc.password}
+                      {acc.email}
                     </div>
                   </div>
                   <button

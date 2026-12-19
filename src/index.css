@@ -1,24 +1,23 @@
-/* Hallmark stamp: f0undr-admin-obsidian | critique: strict-tokens, app-screen, no-slop | waivers: none */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-bg: #090a0f;
+  --color-bg: #0c0f14;
   --color-bg-subtle: #0f1118;
-  --color-bg-card: #131620;
-  --color-bg-hover: #1b1f2e;
+  --color-bg-card: #14181f;
+  --color-bg-hover: #1c232c;
 
   --color-border-subtle: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(255, 255, 255, 0.16);
 
   --color-text-primary: #f3f4f6;
-  --color-text-secondary: #9ca3af;
-  --color-text-muted: #6b7280;
+  --color-text-secondary: #bac2cf;
+  --color-text-muted: #959eae;
 
-  --color-accent: #00f0ff;
-  --color-accent-subtle: rgba(0, 240, 255, 0.12);
-  --color-accent-glow: rgba(0, 240, 255, 0.24);
+  --color-accent: #70d6c0;
+  --color-accent-subtle: rgba(112, 214, 192, 0.12);
+  --color-accent-glow: rgba(112, 214, 192, 0.24);
 
   --color-status-ok: #10b981;
   --color-status-warn: #f59e0b;
@@ -71,7 +70,6 @@ body {
   border-radius: 9999px;
 }
 
-/* 3D Lockout Screen Animations (transform & opacity only) */
 .lockout-grid-bg {
   position: absolute;
   inset: -40%;
@@ -143,6 +141,24 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .lockout-grid-bg,
   .lockout-cube {
+    animation: none;
+  }
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+main {
+  overflow-wrap: anywhere;
+}
+
+table th, table td {
+  overflow-wrap: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lockout-grid-bg, .lockout-cube {
     animation: none;
   }
 }

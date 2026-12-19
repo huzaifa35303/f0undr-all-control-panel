@@ -1,25 +1,14 @@
 import React, { useState } from 'react'
 import {
-  Globe,
-  Bot,
-  ShoppingBag,
-  Layers,
   ArrowUpRight,
   Search,
-  Activity,
-  Plus,
   ShieldBan,
   RefreshCw,
   Trash2,
 } from 'lucide-react'
 import BlocklistSection from './BlocklistSection.jsx'
 
-function getSiteIcon(type) {
-  if (type === 'ai') return Bot
-  if (type === 'order') return ShoppingBag
-  if (type === 'main') return Globe
-  return Layers
-}
+import { getPanelIcon } from './panelIcons.js'
 
 function getCategoryStyle(category) {
   if (category === 'Order') return 'bg-status-ok/15 text-status-ok'
@@ -38,8 +27,6 @@ export default function OverviewPanel({
   onClearLogs,
   onRemoveEvent,
   onSelectPanel,
-  onOpenAddPanel,
-  onRecordEvent,
   onBlockEntity,
   onUnblockEntity,
   onPreviewLockout,
@@ -59,70 +46,20 @@ export default function OverviewPanel({
     return matchesSite && matchesQuery
   })
 
-  function handleSimulateVisit() {
-    const target = panels[Math.floor(Math.random() * panels.length)]
-    const samples = [
-      { action: 'Opened pricing & scope calculator', path: '/order', category: 'Visit' },
-      { action: 'POST /v1/chat/completions (verdant-1)', path: '/v1/chat/completions', category: 'AI Query' },
-      { action: 'Submitted new order inquiry', path: '/#inquiry', category: 'Order' },
-      { action: 'Crawled robots.txt and sitemap', path: '/sitemap.xml', category: 'SEO' },
-    ]
-    const pick = samples[Math.floor(Math.random() * samples.length)]
-    onRecordEvent({
-      id: `evt-${Date.now()}`,
-      siteId: target.id,
-      siteName: target.name,
-      visitor: `192.168.${Math.floor(Math.random() * 200)}.${Math.floor(Math.random() * 250)}`,
-      location: 'Live Session',
-      action: pick.action,
-      path: pick.path,
-      category: pick.category,
-      timestamp: 'Just now',
-    })
-  }
-
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-            Multi-site command center
-          </h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Select any website panel below or in the sidebar to manage its pages, APIs, orders, and visitors.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleSimulateVisit}
-            className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-bg-card px-3.5 py-2 text-sm font-medium text-text-primary hover:bg-bg-hover transition-control"
-          >
-            <Activity className="h-4 w-4 text-accent" />
-            Log test event
-          </button>
-          <button
-            type="button"
-            onClick={onOpenAddPanel}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-bg hover:opacity-90 transition-control"
-          >
-            <Plus className="h-4 w-4" />
-            Add panel
-          </button>
-        </div>
-      </div>
-
       <section aria-label="Configured websites">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <h1 className="mb-4 text-xl font-semibold tracking-tight">Websites</h1>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {panels.map((panel) => {
-            const Icon = getSiteIcon(panel.type)
+            const Icon = getPanelIcon(panel.type)
             const siteEventsCount = events.filter((e) => e.siteId === panel.id).length
             return (
               <button
                 key={panel.id}
                 type="button"
                 onClick={() => onSelectPanel(panel.id)}
-                className="group flex flex-col justify-between rounded-xl border border-border-subtle bg-bg-card p-5 text-left hover:border-accent/50 hover:bg-bg-hover transition-control"
+                className="group flex flex-col justify-between rounded-xl border border-border-subtle bg-bg-card p-4 text-left hover:border-accent/50 hover:bg-bg-hover transition-control"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -138,22 +75,13 @@ export default function OverviewPanel({
                     <ArrowUpRight className="h-4 w-4 text-text-muted group-hover:text-accent transition-control" />
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {panel.modules.slice(0, 3).map((mod) => (
-                      <span
-                        key={mod}
-                        className="rounded-md border border-border-subtle bg-bg px-2 py-0.5 text-xs text-text-secondary"
-                      >
-                        {mod}
-                      </span>
-                    ))}
-                  </div>
+
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3 text-xs">
                   <span className="font-mono text-text-muted">{panel.stack}</span>
                   <span className={panel.maintenance ? 'text-status-warn' : 'text-status-ok'}>
-                    {panel.maintenance ? 'Maintenance' : `${siteEventsCount} recent events`}
+                    {panel.maintenance ? 'Maintenance' : `${siteEventsCount} events`}
                   </span>
                 </div>
               </button>
@@ -166,11 +94,9 @@ export default function OverviewPanel({
         <div className="flex flex-col gap-3 border-b border-border-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-text-primary">
-              Visitors &amp; activity feed
+              Activity
             </h2>
-            <p className="text-xs text-text-secondary">
-              Users arriving across your websites and what happened in each session.
-            </p>
+
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -307,7 +233,7 @@ export default function OverviewPanel({
         <div className="flex flex-col gap-3 border-b border-border-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-text-primary">
-              Subscribers &amp; visitor intelligence
+              Subscribers
             </h2>
             <p className="text-xs text-text-secondary">
               Emails captured from Subscribe Us across all websites with IP, location, and 1-click blocking.
@@ -340,7 +266,7 @@ export default function OverviewPanel({
               {subscribers.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-8 text-center text-sm text-text-muted">
-                    No subscribers captured yet.
+                    {onRefreshSubscribers ? 'No subscribers found.' : 'Switch to Live to load subscribers.'}
                   </td>
                 </tr>
               ) : (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Crown, Plus, Trash2, Eye, EyeOff, ShieldCheck } from 'lucide-react'
+import { Crown, Plus, Trash2, ShieldCheck } from 'lucide-react'
 
 export default function OwnerPanel({
   currentUser,
@@ -12,7 +12,6 @@ export default function OwnerPanel({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState('Admin')
-  const [revealedIds, setRevealedIds] = useState({})
 
   function handleCreate(e) {
     e.preventDefault()
@@ -31,9 +30,6 @@ export default function OwnerPanel({
     setPassword('')
   }
 
-  function toggleReveal(id) {
-    setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }))
-  }
 
   return (
     <div className="space-y-6">
@@ -45,13 +41,13 @@ export default function OwnerPanel({
           <div>
             <h1 className="text-xl font-semibold text-text-primary">Owner Panel</h1>
             <p className="text-xs text-text-secondary">
-              Grant email &amp; password access to f0undr Control. Signed in as {currentUser?.email}.
+              Signed in as {currentUser?.email}.
             </p>
           </div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-status-ok/30 bg-status-ok/15 px-3 py-1 text-xs font-medium text-status-ok">
           <ShieldCheck className="h-3.5 w-3.5" />
-          30-day session policy active
+          12-hour sessions
         </span>
       </div>
 
@@ -61,7 +57,7 @@ export default function OwnerPanel({
             Add control panel access
           </h2>
           <p className="text-xs text-text-secondary">
-            Create an email and password so team members can sign in to f0undr Control.
+            Use a unique password with at least 12 characters.
           </p>
         </div>
 
@@ -85,7 +81,7 @@ export default function OwnerPanel({
             className="rounded-lg border border-border-strong bg-bg px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
           />
           <input
-            type="text"
+            type="password" minLength={12} maxLength={256}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -111,22 +107,9 @@ export default function OwnerPanel({
         </form>
 
         <div className="divide-y divide-border-subtle">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-bg-subtle/40">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-text-primary">M. Huzaifa</span>
-                <span className="rounded bg-accent-subtle px-2 py-0.5 text-xs font-medium text-accent">
-                  Permanent Owner
-                </span>
-              </div>
-              <div className="font-mono text-xs text-text-muted">huzaifa.f0undr@gmail.com</div>
-            </div>
-            <span className="text-xs text-status-ok">Always active</span>
-          </div>
 
-          {controlUsers.map((user) => {
-            const shown = Boolean(revealedIds[user.id])
-            return (
+
+          {controlUsers.map(user => (
               <div
                 key={user.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
@@ -140,15 +123,6 @@ export default function OwnerPanel({
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-3 font-mono text-xs text-text-muted">
                     <span>{user.email}</span>
-                    <span>pass: {shown ? user.password : '••••••••'}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleReveal(user.id)}
-                      className="inline-flex items-center gap-1 text-accent hover:underline"
-                    >
-                      {shown ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                      {shown ? 'Hide' : 'Show'}
-                    </button>
                   </div>
                 </div>
 
@@ -174,8 +148,7 @@ export default function OwnerPanel({
                   </button>
                 </div>
               </div>
-            )
-          })}
+          ))}
         </div>
       </div>
     </div>

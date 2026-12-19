@@ -1,32 +1,18 @@
 import React from 'react'
 import {
   LayoutDashboard,
-  Globe,
-  Bot,
-  ShoppingBag,
-  HardDrive,
-  UserCog,
   TrendingUp,
   Crown,
-  Layers,
-  Plus,
   X,
 } from 'lucide-react'
 
-function getPanelIcon(type) {
-  if (type === 'ai') return Bot
-  if (type === 'order') return ShoppingBag
-  if (type === 'main') return Globe
-  if (type === 'drive') return HardDrive
-  if (type === 'accounts') return UserCog
-  return Layers
-}
+import { getPanelIcon } from './panelIcons.js'
 
 export default function Sidebar({
+  owner,
   panels,
   activeView,
   onSelectView,
-  onOpenAddPanel,
   mobileOpen,
   onCloseMobile,
 }) {
@@ -81,7 +67,7 @@ export default function Sidebar({
               }`}
             >
               <LayoutDashboard className="h-4 w-4 shrink-0" />
-              <span>Overview &amp; Live Users</span>
+              <span>Overview</span>
             </button>
 
             <button
@@ -97,9 +83,10 @@ export default function Sidebar({
               }`}
             >
               <TrendingUp className="h-4 w-4 shrink-0" />
-              <span>Ranking &amp; Keywords</span>
+              <span>Keywords</span>
             </button>
 
+            {owner && (
             <button
               type="button"
               onClick={() => {
@@ -113,21 +100,14 @@ export default function Sidebar({
               }`}
             >
               <Crown className="h-4 w-4 shrink-0" />
-              <span>Owner Panel</span>
+              <span>Team access</span>
             </button>
+            )}
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center justify-between px-3 pb-1.5">
               <span className="text-xs font-medium text-text-muted">Website panels</span>
-              <button
-                type="button"
-                onClick={onOpenAddPanel}
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-accent hover:bg-accent-subtle transition-control"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add
-              </button>
             </div>
 
             {panels.map((panel) => {
@@ -163,14 +143,6 @@ export default function Sidebar({
               )
             })}
 
-            <button
-              type="button"
-              onClick={onOpenAddPanel}
-              className="mt-2 flex w-full items-center gap-3 rounded-lg border border-dashed border-border-strong px-3 py-2 text-left text-sm text-text-secondary hover:border-accent/50 hover:bg-bg-hover hover:text-text-primary transition-control"
-            >
-              <Plus className="h-4 w-4 shrink-0 text-accent" />
-              <span>Add website panel</span>
-            </button>
           </div>
         </nav>
 
